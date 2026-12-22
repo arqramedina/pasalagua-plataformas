@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa Pasalagua · Propuestas de plataformas</title>
+<meta name="claude:search" content="Herramienta para comparar propuestas de plataformas y movimiento de tierra en un terreno con pendiente. Muestra cada propuesta en 3D y en cortes norte-sur y oriente-poniente, con un menú de botones abajo, y compara volúmenes de corte, relleno y alturas de muro. Fondo oscuro con acentos lima, turquesa y violeta, como un estudio volumétrico de arquitectura.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080c;--panel:#141924;--ink:#f3f5f8;--soft:#a3adbb;--dim:#6f7a8a;--lima:#d1fa5a;--tq:#8de3df;--vio:#a58bfa;--amb:#ffb86b;--line:#ffffff1f;--cut:#f08a4b;--fill:#5fc48a;--plat:#cdb88f;--gr:linear-gradient(100deg,#d1fa5a,#8de3df 55%,#a58bfa)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+header,section,footer{max-width:1240px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;gap:14px;padding-top:18px}
+header img,header svg{height:30px;width:auto}header span{color:var(--soft);font-size:14px}
+h1{font-size:clamp(19px,2vw,24px);line-height:1.15;font-weight:640;letter-spacing:-.02em;margin:6px 0 4px}
+h1 em{font-style:normal;background:var(--gr);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-weight:620;margin:0 0 12px}
+.lead{font-size:13.5px;line-height:1.45;color:#c3cbd6;max-width:980px;margin:0 0 10px}
+#vista{position:relative;height:min(calc(100vh - 170px),860px);min-height:420px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1b2333,#07080c)}
+#vista canvas{display:block;width:100%;height:100%;touch-action:none}
+#corte{position:absolute;inset:0;display:none;background:#0b0e15}
+#corte svg{width:100%;height:100%;display:block}
+#lado{display:none;flex-wrap:wrap;gap:12px;margin-top:12px}
+#lado svg{flex:1 1 420px;height:300px}
+#barCor{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 10px}
+#barCor input[type=range]{width:min(360px,60vw)}
+#barCor label{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+#barCor button{min-height:30px;padding:0 10px;font-size:12.5px!important;border-radius:999px;border:1px solid #ffffff30;background:#141924;color:#e6ebf2;font:inherit;font-size:14px;cursor:pointer}
+#barCor button[aria-pressed=true]{background:var(--lima);color:#07080c;border-color:var(--lima);font-weight:600}
+#barCor button:disabled{opacity:.45;cursor:default}
+#barCor button:focus-visible,#barCor input:focus-visible{outline:2px solid var(--tq);outline-offset:2px}
+#lado svg{flex:1;width:100%;min-height:0;border-radius:12px;background:#07090d}
+#lado .sn{border:2px solid #ffd400}#lado .se{border:2px solid #ff8a1f}
+
+#rot{position:absolute;left:14px;top:12px;padding:8px 12px;border-radius:12px;background:#07090dd9;border:1px solid #ffffff30;font-size:14px;color:#e6ebf2;max-width:calc(100% - 28px)}
+#rot b{color:var(--lima)}
+#ley{position:absolute;right:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60%}
+#ley span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#07090dd9;border:1px solid #ffffff22;font-size:13px}
+#ley i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#pad{position:absolute;left:14px;bottom:56px;display:none;grid-template-columns:repeat(4,48px);gap:6px}#pad #bAlto{background:#c8102e;border-color:#ff5a6e;color:#fff;font-size:16px}
+#pad button{width:48px;height:48px;border-radius:12px;border:1px solid #ffffff30;background:#07090dd9;color:#e6ebf2;font-size:18px;touch-action:none}
+#carga{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#07080cf2;border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+nav .in{max-width:1240px;margin:0 auto;padding:6px 12px;display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center}
+nav .g{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav .g>span{font-size:12px;color:var(--dim);margin-right:2px}
+#panCam{position:fixed;right:16px;bottom:190px;z-index:7;width:min(400px,92vw);background:#0b0e14f5;border:1px solid #ff5a6e;border-radius:14px;padding:12px;color:#e6ebf2;display:grid;gap:8px}
+#panCam[hidden]{display:none}#panCam textarea{width:100%;box-sizing:border-box;background:#141924;color:#e6ebf2;border:1px solid #ffffff30;border-radius:10px;padding:8px;font:inherit}
+#panCam .fila{display:flex;flex-wrap:wrap;gap:6px}#panCam button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #ffffff30;background:#141924;color:#e6ebf2;font:inherit;font-size:14px;cursor:pointer}
+#panCam button[aria-pressed="true"]{background:#ff5a6e;color:#fff}#panCam ol{margin:0;padding-left:20px;max-height:140px;overflow:auto;font-size:13px;color:#b9c2cf}
+.rojo{background:#c8102e!important;border-color:#ff5a6e!important;color:#fff!important}#rayas{position:absolute;z-index:3;pointer-events:none}#rayas.on{pointer-events:auto;cursor:crosshair;touch-action:none}
+nav button{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid #ffffff30;background:#141924;color:#e6ebf2;font:inherit;font-size:12.5px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--lima);color:#07080c;border-color:var(--lima);font-weight:600}
+nav button:focus-visible,nav input:focus-visible{outline:2px solid var(--tq);outline-offset:2px}
+nav label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--soft)}
+nav input[type=range]{width:130px;accent-color:var(--lima);height:28px}
+section{padding-top:30px}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.tres{grid-template-columns:minmax(0,1fr)}}
+.card{padding:16px 18px;border-radius:16px;background:linear-gradient(#141924,#0c1017);border:1px solid var(--line)}
+.card.sel{border-color:var(--lima)}
+.card h3{margin:0 0 4px;font-size:18px}.card p{margin:0 0 10px;color:var(--soft);font-size:14px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px;color:#c6cdd8}
+.kv b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 84px;gap:10px;align-items:center;padding:5px 0;font-size:14px;color:#c6cdd8}
+.bar div{height:14px;border-radius:7px;display:flex;overflow:hidden;background:#ffffff0d}
+.bar s{display:block;height:100%;text-decoration:none}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-top:1px solid var(--line);text-align:left}th{color:var(--soft);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.nota{padding:14px 16px;border-left:3px solid var(--tq);background:#8de3df0d;border-radius:0 12px 12px 0;color:#b9c3cf;max-width:900px}
+.nota b{color:var(--ink)}
+ol.dudas{margin:0;padding-left:22px;color:#c6cdd8;max-width:980px}ol.dudas li{margin:0 0 14px}ol.dudas b{color:var(--ink)}ol.dudas i{font-style:normal;color:var(--tq)}
+ul.op{margin:0;padding-left:20px;color:#c6cdd8}ul.op li{margin:6px 0}ul.op b{color:var(--ink)}
+footer{padding-top:30px;color:var(--dim);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+#gal{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.94);display:flex;flex-direction:column;gap:10px;padding:14px 18px;color:#eee}
+#gal[hidden]{display:none}
+#gal .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#gal .top h2{font-size:17px;margin:0 12px 0 0;font-weight:600}
+#gal .top button{background:#22262e;color:#eee;border:1px solid #3a3f49;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+#gal .top button[aria-pressed=true]{background:#e9e2d2;color:#1b1b1b;border-color:#e9e2d2}
+#gal .top .x{margin-left:auto}
+#gal figure{flex:1;min-height:0;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+#gal figure img{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:6px}
+#gal figcaption{font-size:13px;color:#c9c9c9;text-align:center}
+#gal .mini{display:flex;gap:8px;justify-content:center}
+#gal .mini img{height:64px;border-radius:4px;cursor:pointer;opacity:.6;border:2px solid transparent}
+#gal .mini img[aria-current=true]{opacity:1;border-color:#e9e2d2}
+#gSol{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px}
+#gSol label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--soft)}
+#gSol input[type=range]{width:min(220px,40vw);accent-color:var(--lima)}
+#gSol button{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid #ffffff30;background:#141924;color:#e6ebf2;font:inherit;font-size:12.5px;cursor:pointer}
+#gSol button[aria-pressed=true]{background:var(--lima);color:#07080c;border-color:var(--lima);font-weight:600}
+#gSol button:focus-visible,#gSol input:focus-visible{outline:2px solid var(--tq);outline-offset:2px}
+#gSol .val{font-size:13px;color:var(--lima);font-variant-numeric:tabular-nums;min-width:62px;font-weight:600}
+#corBar{position:absolute;left:14px;top:58px;display:flex;gap:8px;flex-wrap:wrap;z-index:3}
+#corBar[hidden]{display:none}
+#corBar button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #ffffff40;background:#07090de6;color:#f3f5f8;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#corBar #bLado2{border-color:var(--cc,#ffd400);color:var(--cc,#ffd400)}
+#corBar button:focus-visible{outline:2px solid var(--tq);outline-offset:2px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Arquitectura aumentada">
+  <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="168" y1="10" x2="230" y2="86"><stop offset="0" stop-color="#d1fa5a"/><stop offset=".5" stop-color="#8de3df"/><stop offset="1" stop-color="#a58bfa"/></linearGradient></defs>
+  <!-- A grande: dos piernas y travesaño, trazo de arquitectura -->
+  <path d="M18 190 L88 14 L158 190" fill="none" stroke="#f2f4f7" stroke-width="22" stroke-linejoin="miter" stroke-linecap="butt"/>
+  <path d="M50 128 H126" stroke="#f2f4f7" stroke-width="16"/>
+  <!-- a chica como exponente -->
+  <path d="M168 86 L199 10 L230 86" fill="none" stroke="url(#g)" stroke-width="11" stroke-linejoin="miter"/>
+  <path d="M182 58 H216" stroke="url(#g)" stroke-width="8"/>
+</svg><span>Casa Pasalagua · estudio volumétrico · 21 dic 2026</span></header>
+<section style="padding-top:4px">
+<h1>Subir el conjunto corta casi <em>64 % menos tierra</em>, pero sube la casa sobre relleno</h1>
+<p class="lead">Se comparan tres escenarios: las plataformas del proyecto y dos propuestas provisionales. Todos van sobre el terreno real del levantamiento, con taludes a 45° como pide el estudio de suelos. Usa el menú de abajo para cambiar de escenario y ver el 3D o los cortes.</p>
+<div id="panCam" hidden role="dialog" aria-label="Cambios"><b>Cambios</b> <small>escribe o dicta, raya sobre la vista y guarda</small><textarea id="tCam" rows="4" placeholder="Escribe o dicta el cambio…"></textarea><div class="fila"><button id="bDic">🎤 Dictar</button><button id="bRay" aria-pressed="false">✏ Rayar</button><button id="bBor">Borrar rayas</button><button id="bGua" class="rojo">Guardar</button><button id="bWa">📤 Archivo para WhatsApp</button><button id="bCer">Cerrar</button></div><small id="eCam" role="status"></small><div id="waBox" hidden><small>Envía este archivo por WhatsApp al Arquitecto DEC. Si no se descargó, copia este código y pégalo en WhatsApp:</small><textarea id="waCod" rows="3" readonly></textarea><button id="bCop">Copiar código</button></div><ol id="lCam"></ol></div>
+<div id="gSolA"><div id="gSol"><button id="bSol" aria-pressed="false">☀ Estudio solar</button><label>Hora <input type="range" id="sH" min="5" max="20" step="0.25" value="12"><output id="vH" for="sH" class="val"></output></label><label>Mes <input type="range" id="sM" min="1" max="12" step="1" value="12"><output id="vM" for="sM" class="val"></output></label><span id="uSol" style="font-size:14px;color:#ffd27a;font-variant-numeric:tabular-nums;min-width:230px"></span></div></div>
+<div id="barCor"><label style="color:#ffd400">Corte N-S <input type="range" id="posNS" min="0" max="1000" value="500" aria-describedby="uNS"></label><span id="uNS" style="font-size:14px;color:#ffd400;font-variant-numeric:tabular-nums;min-width:120px"></span><label style="color:#ff8a1f">Corte O-E <input type="range" id="posEO" min="0" max="1000" value="500" aria-describedby="uEO"></label><span id="uEO" style="font-size:14px;color:#ff8a1f;font-variant-numeric:tabular-nums;min-width:130px"></span><button id="bCor" aria-pressed="false" title="Corta en el 3D todo: terreno, árboles y construcciones">✂ Cortar el 3D</button><button id="bLad" title="Muestra el otro lado del corte">⇄ Otro lado</button></div>
+<div id="vista">
+  <div id="carga">Cargando terreno…</div>
+  <div id="corte"><svg id="svg" role="img" aria-label="Corte del terreno"></svg></div>
+  <div id="rot"></div>
+  <div id="corBar" hidden><button id="bLado2"></button><button id="bCerrar">✕ Cerrar corte</button></div>
+  <div id="pad" aria-label="Controles para caminar"><button id="bAlto" aria-label="Alto: detener todo" title="Alto (Esc)">■</button><button data-k="f" aria-label="Adelante">▲</button><span></span><button data-k="u" aria-label="Subir">⤒</button><button data-k="l" aria-label="Girar a la izquierda">◀</button><button data-k="b" aria-label="Atrás">▼</button><button data-k="r" aria-label="Girar a la derecha">▶</button><button data-k="d" aria-label="Bajar">⤓</button></div>
+  <div id="ley"><span><i style="background:var(--plat)"></i>Plataforma</span><span><i style="background:#f4efe4"></i>Terraza o patio nuevo (sobre relleno, sobre vigas y columnas de acero, o excavado con muro de contención)</span><span><i style="background:var(--cut)"></i>Corte</span><span><i style="background:var(--fill)"></i>Relleno</span><span><i style="background:#b9ad98"></i>Terreno sin tocar</span></div>
+</div>
+<div id="lado"><svg id="svgNS" class="sn" role="img" aria-label="Corte norte-sur"></svg><svg id="svgEO" class="se" role="img" aria-label="Corte oriente-poniente"></svg></div>
+</section>
+
+<section>
+<h2>Volúmenes por escenario</h2>
+<p class="lead">Medidos en una malla de 0.50 m, con los taludes incluidos. El despalme es la capa vegetal de 0.50 m bajo todo lo que se toca. La tierra del sitio no sirve para rellenar (estudio de suelos): <b>todo el corte se retira y todo el relleno se compra</b>.</p>
+<div id="barras"></div>
+<div class="tres" id="cards" style="margin-top:16px"></div>
+</section>
+
+<section>
+<h2>Tabla comparativa</h2>
+<p class="lead">Las tres opciones con los mismos supuestos: taludes a 45°, despalme de 0.50 m y ±0.00 = 1770.00 msnm. En las tres, bajo toda la huella de la planta baja del DWG (con 30 cm de sobreancho) el terreno se excava o se rellena hasta el desplante, y bajo los volados de planta alta se excava, para que ninguna construcción quede enterrada. <b>Terrazas:</b> frente a cada fachada que da al lado del relleno ya no va pasillo con talud: va una terraza a nivel de la casa, de 4 m de fondo (supuesto), con muro de contención en la orilla. Se ven en un beige más blanco. Las que pedirían un muro de más de 4 m (lo que analizó el estudio de suelos) van <b>sobre vigas y columnas de acero</b>, sin relleno: el terreno queda debajo y en el 3D se ven sus columnas cada 4 m (separación supuesta, la define el estructurista). Las demás van rellenas con muro; si también se hacen sobre acero, su relleno se ahorra.</p>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>Proyecto</th><th>Propuesta 1</th><th>Propuesta 2</th></tr></thead><tbody><tr><td>Corte (m³)</td><td class="n">15,666</td><td class="n">5,718</td><td class="n">8,817</td></tr><tr><td>Relleno, todo de banco (m³)</td><td class="n">523</td><td class="n">2,824</td><td class="n">1,193</td></tr><tr><td>Despalme 0.50 m (m³)</td><td class="n">1,974</td><td class="n">1,378</td><td class="n">1,575</td></tr><tr><td>Corte máximo</td><td class="n">12.7 m</td><td class="n">9.1 m</td><td class="n">10.6 m</td></tr><tr><td>Muro de contención máximo</td><td class="n">3.00 m</td><td class="n">3.00 m</td><td class="n">4.00 m</td></tr><tr><td>Área de taludes</td><td class="n">1,644 m²</td><td class="n">705 m²</td><td class="n">928 m²</td></tr><tr><td>Plataformas con corte de más de 2 m</td><td class="n">64 %</td><td class="n">27 %</td><td class="n">42 %</td></tr><tr><td>Plataformas con corte de más de 4 m</td><td class="n">42 %</td><td class="n">13 %</td><td class="n">20 %</td></tr><tr><td>Relleno máximo bajo la casa</td><td class="n">3.4 m</td><td class="n">7.0 m</td><td class="n">4.5 m</td></tr><tr><td>Casa PB sobre más de 1 m de relleno</td><td class="n">17 %</td><td class="n">50 %</td><td class="n">28 %</td></tr><tr><td>Terrazas nuevas frente a fachadas</td><td class="n">507 m², de ellos 477 m² sobre vigas y columnas de acero · relleno 33 m³ · muro hasta 0.44 m</td><td class="n">963 m², de ellos 948 m² sobre vigas y columnas de acero · relleno 38 m³ · muro hasta 0.00 m</td><td class="n">684 m², de ellos 604 m² sobre vigas y columnas de acero · relleno 97 m³ · muro hasta 1.47 m</td></tr><tr><td>Muros de contención (patio de 4 m frente a fachada enterrada)</td><td class="n">no aplica (solo Propuestas 1 y 2)</td><td class="n">patio 393 m² · muros 353 m en hasta 2 escalones de hasta 4.0 m, con banquetas de 1 m</td><td class="n">patio 510 m² · muros 427 m en hasta 3 escalones de hasta 4.0 m, con banquetas de 1 m</td></tr><tr><td>Estanque afectado</td><td class="n">no</td><td class="n">no</td><td class="n">no</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Mecánica de suelos según cada propuesta</h2>
+<p class="lead">Lo que pide el estudio IGA-EMS-1016 (10 sep 2025), contra lo que exige cada opción. El estudio se hizo sin proyecto: analiza excavaciones de 2 m, muros de 2 a 4 m y sondeos de hasta 5 m.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>El estudio dice</th><th>Proyecto</th><th>Propuesta 1</th><th>Propuesta 2</th></tr></thead><tbody>
+<tr><td>Excavación analizada: 2 m</td><td>64 % de las plataformas pasa de 2 m; corte hasta 12.7 m</td><td>27 % de las plataformas pasa de 2 m; corte hasta 9.1 m</td><td>42 % de las plataformas pasa de 2 m; corte hasta 10.6 m</td></tr>
+<tr><td>Muros de contención de 2 a 4 m</td><td>máximo 3.00 m</td><td>máximo 3.00 m</td><td>máximo 4.00 m</td></tr>
+<tr><td>Taludes a 45°, nunca verticales</td><td>1,644 m² de talud, corte de hasta 12.4 m</td><td>705 m² de talud, corte de hasta 10.3 m</td><td>928 m² de talud, corte de hasta 11.8 m</td></tr>
+<tr><td>El material del sitio no sirve para relleno</td><td>523 m³ de banco</td><td>2,824 m³ de banco</td><td>1,193 m³ de banco</td></tr>
+<tr><td>Zapatas sobre 30 cm de material de banco</td><td>casa sobre relleno de hasta 3.4 m (17 % pasa de 1 m)</td><td>casa sobre relleno de hasta 7.0 m (50 % pasa de 1 m)</td><td>casa sobre relleno de hasta 4.5 m (28 % pasa de 1 m)</td></tr>
+<tr><td>Despalme de 40 a 60 cm</td><td>1,974 m³ a 0.50 m</td><td>1,378 m³ a 0.50 m</td><td>1,575 m³ a 0.50 m</td></tr>
+<tr><td>Sin nivel freático, pero el suelo está muy saturado</td><td colspan="3">Igual en las tres: drenar plataformas y respaldos de muros. Los cortes más hondos quedan por debajo de lo que exploraron los sondeos (5 m).</td></tr>
+</tbody></table></div>
+<p class="nota" style="margin-top:12px"><b>En resumen.</b> <b>Proyecto:</b> la mayor excavación, muy por debajo de lo estudiado, pero la casa casi toda en corte firme. <b>Propuesta 1:</b> la que menos corta, pero la casa queda en buena parte sobre relleno alto, que el estudio no analiza. <b>Propuesta 2:</b> el punto medio; aun así pasa de los 2 m analizados en 42 % de las plataformas. En las tres hay que pedir al geotecnista que amplíe el estudio a la profundidad real de corte y al relleno bajo la casa.</p>
+</section>
+<section>
+<h2>Escalinatas, miradores y árboles</h2>
+<p class="lead">Propuesta provisional para unir el conjunto. Las escalinatas cruzan el muro entre dos plataformas, con media escalera en cada una, y no tocan ninguna construcción. Los miradores van en las orillas de plataforma donde el terreno cae más al frente, de preferencia hacia el oriente, a la presa. En el 3D salen con su nombre al prender «Construcciones».</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Escenario</th><th>Escalinatas</th><th>Miradores o terrazas posibles</th></tr></thead><tbody><tr><td>Proyecto</td><td>Plaza → Casa PB ala oriente: 0.60 m, 4 peraltes de 15.0 cm, 1.2 m de largo<br>Plaza → Casa PB: 0.60 m, 4 peraltes de 15.0 cm, 1.2 m de largo<br>Plaza → Patio olivos: 0.45 m, 3 peraltes de 15.0 cm, 0.9 m de largo</td><td>orilla de Casa PB, caída de 2.1 m</td></tr><tr><td>Propuesta 1</td><td>Plaza → Casa PB ala oriente: 0.60 m, 4 peraltes de 15.0 cm, 1.2 m de largo<br>Plaza → Casa PB: 0.60 m, 4 peraltes de 15.0 cm, 1.2 m de largo<br>Plaza → Patio olivos: 0.45 m, 3 peraltes de 15.0 cm, 0.9 m de largo</td><td>orilla de Casa PB, caída de 5.7 m<br>orilla de Casa PB, caída de 4.9 m</td></tr><tr><td>Propuesta 2</td><td>Plaza → Patio olivos: 0.45 m, 3 peraltes de 15.0 cm, 0.9 m de largo</td><td>orilla de Casa PB, caída de 3.2 m<br>orilla de Plaza, caída de 3.2 m</td></tr></tbody></table></div>
+<p class="nota" style="margin-top:12px"><b>Supuestos, por confirmar:</b> peralte de hasta 17.5 cm, huella de 30 cm, ancho de 1.50 m y un descanso de 1.20 m cada 10 peraltes. Los miradores se dibujan como medio círculo de 3.5 m de radio, para decidir si van volados o sobre relleno nuevo. <b>Estacionamiento → casa:</b> el estacionamiento toca la huella de la casa y llega al nivel −5.00 de la planta alta, donde el DWG ya trae escaleras interiores; no lleva escalinata exterior. <b>Árboles:</b> quité los 56 que estaban a menos de 10 m de cualquier construcción (por raíces y por rayos en tormenta) y los 19 que caían dentro del estanque; quedan 312. En cada escenario también desaparecen los que caen en zona de corte o de relleno.</p>
+</section>
+<section>
+<h2>Linderos y colindancias</h2>
+<p class="lead">Del cuadro de construcción del levantamiento (UTM 14Q), recorrido el 21 dic 32.35 m al poniente y 103.58 m al norte para coincidir con el pin de Google Maps (19.214193 N, 100.211570 O), por decisión del Arquitecto DEC. No hay nombres de vecinos; cada lado se nombra por su orientación: lindero norte, sur, oriente y poniente. El lote está girado unos 33°, así que cada lado toma el punto cardinal más cercano. En el 3D, el botón «Linderos» los marca en color con sus vértices y distancias.</p>
+<div class="scroll"><table class="stack" id="tlin"></table></div>
+<p class="nota" style="margin-top:12px"><b>Linderos:</b> norte, vértices 2 a 5 (134.81 m); poniente, 5 a 6 (161.11 m); sur, 6 a 13 (120.33 m); oriente, 13 a 2 (195.85 m). La marca de Google Earth cae junto al lindero oriente.</p>
+</section>
+<section>
+<h2>Niveles de cada plataforma</h2>
+<div class="scroll"><table class="stack" id="tniv"></table></div>
+</section>
+
+<section>
+<h2>Mi opinión sobre el sembrado</h2>
+<ul class="op" id="op">
+<li><b>La casa está bien puesta en planta:</b> cabe completa con 6 m al lindero y sigue las curvas en arco. No la movería de lugar.</li>
+<li><b>El problema es la altura.</b> Con el ±0.00 en 1,770.00 msnm, el proyecto excava hasta 12.7 m y saca unos 15,700 m³. El estudio de suelos solo analizó excavaciones de 2 m y muros de 4 m.</li>
+<li><b>Propuesta 1: subir todo 3.60 m.</b> No cambia ningún desnivel entre casa, plaza, patio y estacionamiento, y el corte baja de 15,700 a 5,700 m³. <b>Pero la casa queda sobre relleno de hasta 7.0 m en el 50 % de su planta baja</b>, y hay que comprar ~2,800 m³ de relleno.</li>
+<li><b>Propuesta 2: casa +1.10 m y exterior escalonado.</b> Mueve ~10,000 m³ en total, compra ~1,200 m³ de relleno y deja la casa sobre relleno de hasta 4.5 m en el 28 % de su planta. A cambio cambia los escalones entre plataformas (tabla de niveles).</li>
+<li><b>Mi recomendación hoy:</b> la Propuesta 2, o algo entre las dos, si el estructurista no acepta cimentar la casa sobre rellenos altos. Una casa con una parte en corte y otra sobre varios metros de relleno puede asentarse distinto en cada lado. Si el estructurista lo acepta con terraplén compactado y confinado, la Propuesta 1 es la más limpia para la arquitectura.</li>
+<li><b>En las dos sigue habiendo cortes de 9.1–10.6 m en la parte alta</b> (estacionamiento y patio de los olivos). Hay que pedir un estudio de suelos para esa profundidad antes de decidir. Y falta el acceso desde el camino, que puede fijar el nivel del estacionamiento.</li>
+</ul>
+<p class="nota" style="margin-top:14px"><b>Supuestos:</b> ±0.00 = 1,770.00 msnm, el cero de los sondeos del estudio de suelos, por confirmar. Taludes a 45° desde la orilla de cada plataforma, sin bermas. Plataformas en planta tal como vienen en el plano de plataformas. Bajo la huella de las construcciones el terreno llega al desplante de cada losa o muro. Sin acceso vehicular, sin cimentación ni sótanos. Son propuestas provisionales para empezar el estudio, no un proyecto de terracerías.</p>
+</section>
+<section>
+<h2>Dudas para meditar y estudiar más</h2>
+<p class="lead">Lo que encontré al cruzar planos, levantamiento, estudio de suelos y Google Earth. Cada duda dice por qué importa y qué propongo hacer.</p>
+<ol class="dudas">
+<li><b>¿El ±0.00 del proyecto es 1,770.00 msnm?</b> Ningún plano lo dice. Los sondeos del estudio de suelos sí apuntan a ese cero: en 8 de 12, el terreno real menos su cota da 1,770.00 ± 0.4 m. <i>Por qué importa:</i> cada metro de diferencia cambia unos 1,900 m³ de corte. <i>Qué hacer:</i> pedirle al topógrafo o al arquitecto el banco de nivel.</li>
+<li><b>El estudio de suelos cubre excavaciones de 2 m; las plataformas piden 9 a 12 m.</b> Se hizo sin proyecto (10 sep 2025), sus sondeos llegan a 5 m como máximo y los muros que propone van de 2 a 4 m. <i>Por qué importa:</i> no hay datos de estabilidad ni de empujes para esos cortes. <i>Qué hacer:</i> pedir un estudio complementario con sondeos más profundos en el estacionamiento, el patio de los olivos y la plaza.</li>
+<li><b>¿Se puede desplantar la casa sobre relleno?</b> En la Propuesta 1, la planta baja queda hasta 7.0 m sobre relleno en el 50 % de su área; en la 2, hasta 4.5 m en el 28 %. El estudio pide 30 cm de material de banco bajo zapatas y terraplenes confinados con muro, pero no habla de rellenos de ese espesor bajo una casa. <i>Qué hacer:</i> preguntarle al estructurista y al geotecnista.</li>
+<li><b>¿Con qué topografía se diseñaron las plataformas?</b> Sus curvas no siguen las del levantamiento de 2021: a lo largo de una misma curva, el terreno real varía 3.46 m. El arquitectónico todavía trae las «Plataformas diseño 150622». <i>Por qué importa:</i> los cortes y rellenos del plano no corresponden al terreno real. <i>Qué hacer:</i> confirmar cuál topografía manda; aquí se usó el levantamiento.</li>
+<li><b>Franja de ~10 m junto al lindero.</b> Hay una línea morada punteada a 9.8–9.9 m del lindero noroeste y noreste. La casa y el estacionamiento la cruzan: llegan a 5.97 m del lindero. <i>Por qué importa:</i> si es una restricción del fraccionamiento, la casa no cabe como está. <i>Qué hacer:</i> revisar el reglamento de Valle San Nicolás.</li>
+<li><b>¿Por dónde entra el coche y a qué nivel llega el camino?</b> La marca de Google Earth cae 137 m al sur de la casa, junto al lindero, sobre terreno de ~1,786 msnm. <i>Por qué importa:</i> el nivel del acceso puede fijar el del estacionamiento y cambiar las dos propuestas. <i>Qué hacer:</i> verlo en la visita y tomar fotos del camino.</li>
+<li><b>¿Cuál es el nivel de la plaza?</b> El plano de plataformas dice −8.60; en planta baja aparecen −8.35, −8.45, −8.75, −8.90, −9.05 y −9.35. El radio rotulado es R13.80 y el dibujado mide 13.65. <i>Qué hacer:</i> que el arquitecto fije el nivel y el radio.</li>
+<li><b>Toda la tierra se tira y todo el relleno se compra.</b> El estudio dice que la arcilla del sitio no sirve para rellenar. Con el proyecto saldrían ~15,700 m³ de corte más ~2,000 de despalme: unos 1,300 viajes de camión de 14 m³ (sin abundamiento). <i>Qué hacer:</i> cotizar acarreos y ver si parte del corte se queda en el lote como paisaje.</li>
+<li><b>Suelo muy saturado y taludes que duran meses.</b> No hay agua freática, pero el estudio reporta mucha saturación y pide proteger los taludes si la obra pasa de 2 semanas. <i>Qué hacer:</i> drenaje de taludes y muros, y una ruta para que el agua de lluvia no baje hacia las plataformas.</li>
+<li><b>Pinos en las zonas de corte.</b> El sitio es bosque de pinos. No revisé qué árboles quedan dentro de los cortes y taludes. <i>Qué hacer:</i> ver en la visita y con el levantamiento qué árboles se pierden y si hace falta permiso de tala.</li>
+<li><b>Datos sueltos en los documentos.</b> El estudio de suelos se llama IGA-EMS-1016 en la portada y 1046 en las hojas. El plano de plataformas dice «CDMX», «cotas en cms» y año 2025 con fecha 2026. Dos sondeos (SCD-4 y PCA-1) se desvían 1.3 y 1.9 m del cero de 1,770. <i>Qué hacer:</i> pedir las versiones vigentes.</li>
+<li><b>¿El estanque es parte del proyecto?</b> Viene en el arquitectónico, en la capa de agua del plano topográfico: 929 m² al oriente, a 17.5 m de la construcción más cercana. La casa no lo rodea. Bajo su contorno el terreno real va de 1,752.4 a 1,763.8 msnm, unos 11 m de desnivel, así que no es un estanque que ya exista en el levantamiento. <i>Por qué importa:</i> si es parte del paisajismo de la casa, lleva su propia plataforma, cortes y rellenos, que hoy no están en ninguna propuesta. <i>Nivel del agua:</i> en el plano topográfico el contorno del estanque es la curva −10.00, plana: con ±0.00 = 1,770.00 serían 1,760.00 msnm. Sobre el terreno real eso pide bordo en 78 de los 114 m de orilla. <b>Propongo 1,758.00 msnm (−12.00), un nivel medio:</b> la orilla real tiene mediana de 1,758.4; lo que se excava arriba del agua (~890 m³) casi iguala el volumen del agua (~850 m³), y solo 46 m de orilla, del lado bajo, necesitan bordo. En el 3D el agua va plana a esa cota y el bordo se ve en café. <i>Qué hacer:</i> confirmar si es proyecto, su nivel y su profundidad, que no viene en planos.</li></ol>
+</section>
+<footer>Estudio volumétrico provisional · Arquitectura Aumentada · Auditor: Arquitecto DEC. Malla web de 1 m; volúmenes calculados a 0.50 m.</footer>
+
+<nav aria-label="Herramientas"><div class="in">
+ <div class="g" id="gEsc"><span>Escenario</span><button data-e="proyecto">Proyecto</button><button data-e="b">Propuesta 1</button><button data-e="a">Propuesta 2</button></div>
+ <div class="g" id="gVis"><span>Vista</span><button data-v="3d">3D</button><button data-v="ns">Corte N-S</button><button data-v="eo">Corte O-E</button><button data-v="cam">Caminar</button></div>
+ <div class="g" id="gCapa"><span>Mostrar</span><button data-c="todo">Todo</button><button data-c="terreno">Terreno y plataformas</button><button data-c="plat">Plataformas y construcciones</button></div>
+ <div class="g"><button id="bLin" aria-pressed="true">Linderos</button><button id="bNat" aria-pressed="false">Terreno natural</button><button id="bArb" aria-pressed="true">Árboles</button><button id="bMur" aria-pressed="true">Construcciones</button><button id="bIni">Vista inicial</button><button id="bRen" aria-expanded="false">📷 Renders</button><button id="bCam" class="rojo" aria-expanded="false">Cambios</button></div>
+</div></nav>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=i=>document.getElementById(i);
+const NOM={proyecto:'Proyecto',b:'Propuesta 1 · todo sube 3.60 m',a:'Propuesta 2 · exterior escalonado'};
+const SUB={proyecto:'Plataformas del plano, en sus niveles',b:'Mismos desniveles; todo el conjunto sube 3.60 m',a:'Casa +1.10 m; plaza, patio y estacionamiento reajustados (muros ≤ 4 m)'};
+let D,st={e:'b',v:'3d',pos:500,pNS:null,pEO:null,nat:false,mur:true,ax:'ns',capa:'todo',lin:true,arb:true,sol:false,sh:12,sm:12};
+// 21 dic: no se restaura la sesión anterior; las dos ligas arrancan igual, en la vista de vuelo
+const save=()=>{try{localStorage.setItem('pasalagua-prop',JSON.stringify(st))}catch{}};
+const fmt=n=>Math.round(n).toLocaleString('es-MX');
+// 3D
+const box=$('vista'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(40,1,1,3000);C.up.set(0,0,1);
+S.fog=null;S.add(new THREE.HemisphereLight(0xdde6f5,0x3a3026,1.25));const sol=new THREE.DirectionalLight(0xfff1dd,1.7);sol.position.set(-120,-160,220);S.add(sol);
+const O=new OrbitControls(C,R.domElement);O.enableDamping=true;O.maxPolarAngle=Math.PI*.49;
+const ini=()=>{C.position.set(132,178,188);O.target.set(96,66,60);O.update()};ini();
+// Estudio solar real (21 dic): sol calculado (NOAA) para lat 19.214193 N, lon 100.211570 O (pin de Google Maps), hora del centro de México (UTC-6, sin horario de verano), día 21 de cada mes.
+// Azimut corregido a norte de cuadrícula UTM (convergencia -0.40°). Sombras del conjunto completo: terreno, construcciones, terrazas y árboles.
+const LAT=19.214193,LON=-100.21157,TZ=-6,GAM=-0.40,MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function solPos(mes,hora){const doy=(Date.UTC(2026,mes-1,21)-Date.UTC(2026,0,1))/864e5+1,g=2*Math.PI/365*(doy-1+(hora-12)/24),
+ eqt=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g)),
+ dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g),
+ ha=((hora*60+eqt+4*LON-60*TZ)/4-180)*Math.PI/180,la=LAT*Math.PI/180,
+ zen=Math.acos(Math.max(-1,Math.min(1,Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha)))),
+ a0=Math.acos(Math.max(-1,Math.min(1,(Math.sin(la)*Math.cos(zen)-Math.sin(dec))/(Math.cos(la)*Math.sin(zen)))))*180/Math.PI;
+ return{alt:90-zen*180/Math.PI,az:ha>0?(a0+180)%360:(540-a0)%360}}
+console.assert(Math.abs(solPos(3,12.5).az-180)<25&&solPos(6,12.6).alt>80,'solPos');
+const HEMI=S.children.find(o=>o.isHemisphereLight);S.add(sol.target);R.shadowMap.type=THREE.PCFSoftShadowMap;
+Object.assign(sol.shadow.camera,{left:-190,right:190,top:190,bottom:-190,near:1,far:1200});sol.shadow.mapSize.set(4096,4096);sol.shadow.bias=-0.0004;sol.shadow.normalBias=0.6;
+function solar(){const on=!!st.sol;$('bSol').setAttribute('aria-pressed',on);$('sH').value=st.sh;$('sM').value=st.sm;
+ $('vH').textContent=Math.floor(st.sh)+':'+String(Math.round((st.sh%1)*60)).padStart(2,'0')+' h';$('vM').textContent=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][st.sm-1]+' (día 21)';
+ if(R.shadowMap.enabled!==on){R.shadowMap.enabled=on;S.traverse(x=>{if(x.material)[].concat(x.material).forEach(m=>m.needsUpdate=true)})}sol.castShadow=on;
+ if(!on){sol.position.set(-120,-160,220);sol.target.position.set(0,0,0);sol.intensity=1.7;HEMI.intensity=1.25;$('uSol').textContent='';return}
+ S.traverse(o=>{if((o.isMesh||o.isInstancedMesh)&&!o.isSprite&&!(o.material&&o.material.transparent)&&!o.castShadow){o.castShadow=true;o.receiveShadow=true;[].concat(o.material).forEach(m=>m.needsUpdate=true)}});
+ const {alt,az}=solPos(+st.sm,+st.sh),hh=Math.floor(st.sh),mm=Math.round((st.sh-hh)*60),txt='21 '+MES[st.sm-1]+' · '+hh+':'+String(mm).padStart(2,'0');
+ if(alt<=0){sol.intensity=0;HEMI.intensity=.45;$('uSol').textContent=txt+' · sol bajo el horizonte';return}
+ const a=(az-GAM)*Math.PI/180,e=alt*Math.PI/180,c=new THREE.Vector3(78,105,62);
+ sol.target.position.copy(c);sol.position.set(c.x+Math.sin(a)*Math.cos(e)*500,c.y+Math.cos(a)*Math.cos(e)*500,c.z+Math.sin(e)*500);
+ sol.intensity=1.1+1.1*Math.sin(e);HEMI.intensity=.85;   // sombras ligeras: el cielo sigue aclarando lo que está a la sombra
+ $('uSol').textContent=txt+' · altura '+alt.toFixed(0)+'° · azimut '+az.toFixed(0)+'°'}
+$('bSol').onclick=()=>{st.sol=!st.sol;save();solar()};
+$('sH').oninput=e=>{st.sh=+e.target.value;save();solar()};$('sM').oninput=e=>{st.sm=+e.target.value;save();solar()};
+
+// Cambios (21 dic): escribir o dictar, rayar sobre la vista y guardar en la db de la página (colección «cambios») para que Claude los lea
+{const cv=document.createElement('canvas');cv.id='rayas';box.appendChild(cv);const g2=cv.getContext('2d'),rc=new THREE.Raycaster(),RAY=[];let tr=null,dbP=null;
+ const pan=$('panCam'),est=t=>$('eCam').textContent=t,vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+ const caja=()=>{const c=R.domElement;cv.style.left=c.offsetLeft+'px';cv.style.top=c.offsetTop+'px';cv.width=c.clientWidth;cv.height=c.clientHeight;cv.style.width=c.clientWidth+'px';cv.style.height=c.clientHeight+'px';pinta()};
+ const pinta=()=>{g2.clearRect(0,0,cv.width,cv.height);g2.strokeStyle='#ff2d45';g2.lineWidth=4;g2.lineCap=g2.lineJoin='round';for(const t of RAY.concat(tr?[tr]:[])){g2.beginPath();t.p2.forEach(([u,v],i)=>{const x=u*cv.width,y=v*cv.height;i?g2.lineTo(x,y):g2.moveTo(x,y)});g2.stroke()}};
+ const punto=(u,v)=>{rc.setFromCamera(new THREE.Vector2(u*2-1,1-v*2),C);const h=rc.intersectObjects(S.children,true).find(h=>(h.object.isMesh||h.object.isInstancedMesh)&&!h.object.isSprite&&vis(h.object));return h?[+(h.point.x+D.O[0]).toFixed(2),+(h.point.y+D.O[1]).toFixed(2),+(h.point.z+D.O[2]).toFixed(2)]:null};
+ const uv=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);tr={p2:[uv(e)],p3:[]};const p=punto(...uv(e));if(p)tr.p3.push(...p)});
+ cv.addEventListener('pointermove',e=>{if(!tr)return;const q=uv(e);tr.p2.push(q);if(tr.p2.length%3===0){const p=punto(...q);if(p)tr.p3.push(...p)}pinta()});
+ cv.addEventListener('pointerup',()=>{if(tr){if(tr.p2.length>1)RAY.push(tr);tr=null;pinta();est(RAY.length+' raya(s) en la vista')}});
+ const rayar=on=>{$('bRay').setAttribute('aria-pressed',on);cv.classList.toggle('on',on);O.enabled=!on&&!walk.on;if(on)caja()};
+ $('bCam').onclick=()=>{const ab=pan.hidden;pan.hidden=!ab;$('bCam').setAttribute('aria-expanded',ab);if(ab){caja();lista()}else rayar(false)};
+ $('bCer').onclick=()=>{pan.hidden=true;$('bCam').setAttribute('aria-expanded',false);rayar(false)};
+ $('bRay').onclick=()=>rayar($('bRay').getAttribute('aria-pressed')!=='true');
+ $('bBor').onclick=()=>{RAY.length=0;pinta();est('Rayas borradas')};
+ addEventListener('resize',()=>{if(!pan.hidden)caja()});
+ const LK='pasalagua-cambios';const VOZ=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+ // dictado de claude.ai (capacidad dictation) y, si no, el del navegador
+ let dic=null,dicOn=false;(window.claude&&claude.use?claude.use('dictation'):Promise.resolve(null)).then(d=>{if(!d)return;dic=d;
+  d.onFinal(({text})=>{const t=$('tCam');t.value=(t.value?t.value.trimEnd()+' ':'')+text.trim()});
+  d.onState(({state})=>{dicOn=state==='listening';$('bDic').textContent=dicOn?'■ Parar dictado':'🎤 Dictar';if(dicOn)est('Escuchando…')})}).catch(()=>{});
+ $('bDic').onclick=()=>{if(dic){if(dicOn){dic.stop().catch(()=>{});return}dic.start().catch(e=>est(String(e&&(e.code||e.message)).includes('not_granted')?'Sin permiso de micrófono: escribe el cambio (o usa el micrófono del teclado del celular)':'No se pudo dictar: escribe el cambio'));return}
+ if(!VOZ){est('Este navegador no dicta: escribe el cambio');return}if(rec){rec.stop();return}rec=new VOZ();rec.lang='es-MX';rec.continuous=true;rec.interimResults=false;
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const t=$('tCam');t.value=(t.value?t.value.trimEnd()+' ':'')+e.results[i][0].transcript.trim()}};
+  rec.onend=()=>{rec=null;$('bDic').textContent='🎤 Dictar'};rec.onerror=e=>est(e.error==='not-allowed'||e.error==='audio-capture'?'Aquí no se puede dictar: escribe el cambio (o usa el micrófono del teclado del celular)':'Dictado: '+e.error);rec.start();$('bDic').textContent='■ Parar dictado';est('Escuchando…')};
+ const base=()=>{if(!dbP)dbP=(window.claude&&claude.use?claude.use('db'):Promise.resolve(null)).catch(()=>null);return dbP};
+ const lista=async()=>{const db=await base(),ol=$('lCam');if(!db){ol.textContent='';return}try{const s=await db.collection('cambios').orderBy('fecha','desc').limit(15).get();ol.textContent='';s.docs.forEach(d=>{const x=d.data(),li=document.createElement('li');li.textContent=(x.estado==='hecho'?'✔ ':'')+x.fecha.slice(5,16).replace('T',' ')+' · '+(x.texto||'(solo rayas)').slice(0,90);ol.appendChild(li)})}catch(e){}};
+ $('bGua').onclick=async()=>{const texto=$('tCam').value.trim();if(!texto&&!RAY.length){est('Escribe, dicta o raya algo primero');return}
+  const t=O.target,doc={fecha:new Date().toISOString(),texto,escenario:st.e,vista:st.v,caminando:!!walk.on,estado:'nuevo',
+   camara:[+(C.position.x+D.O[0]).toFixed(2),+(C.position.y+D.O[1]).toFixed(2),+(C.position.z+D.O[2]).toFixed(2)],mira:walk.on?null:[+(t.x+D.O[0]).toFixed(2),+(t.y+D.O[1]).toFixed(2),+(t.z+D.O[2]).toFixed(2)],
+   dir:(()=>{const v=new THREE.Vector3();C.getWorldDirection(v);return[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]})(),fov:C.fov,aspecto:+(cv.width/Math.max(1,cv.height)).toFixed(3),
+   rayas:RAY.map(r=>({p3:r.p3.slice(0,600),p2:r.p2.filter((_,i)=>i%2===0).slice(0,300).flat().map(v=>+v.toFixed(4))}))};
+  $('bGua').disabled=true;est('Guardando…');const db=await base();
+  try{if(!db)throw new Error('sin db');await db.doc('cambios/c'+Date.now()).set(doc);$('tCam').value='';RAY.length=0;pinta();est('Guardado ✔ — dile a Claude «trae los cambios»');lista()}
+  catch(e){const a=JSON.parse(localStorage.getItem(LK)||'[]');a.push(doc);localStorage.setItem(LK,JSON.stringify(a));$('tCam').value='';RAY.length=0;pinta();est('Guardado en este navegador ('+a.length+'). Al terminar, aprieta «📤 Archivo para WhatsApp»')}
+  $('bGua').disabled=false};
+ base().then(()=>{})
+ // archivo/código para WhatsApp: PAS1. + gzip + base64; Claude lo lee con traer_cambios.py
+ const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+ const codigo=async o=>{const j=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){const z=new Uint8Array(await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());return'PAS1.'+b64(z)}return'PAS0.'+b64(j)};
+ $('bWa').onclick=async()=>{const a=JSON.parse(localStorage.getItem(LK)||'[]');const tx=$('tCam').value.trim();if(tx||RAY.length){$('bGua').click();await new Promise(r=>setTimeout(r,400))}
+  const b=JSON.parse(localStorage.getItem(LK)||'[]');if(!b.length){est('No hay cambios guardados en este navegador'+(await base()?' (los de la página ya me llegan solos)':''));return}
+  const cod=await codigo({tipo:'cambios-pasalagua',version:1,generado:new Date().toISOString(),cambios:b}),nom='cambios_pasalagua_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt';
+  $('waCod').value=cod;$('waBox').hidden=false;let ok=false;
+  try{const dl=window.claude&&claude.use?await claude.use('downloads'):null;if(dl){await dl.save({filename:nom,data:cod});ok=true}}catch(e){}
+  if(!ok)try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cod],{type:'text/plain'}));a.download=nom;document.body.append(a);a.click();a.remove();ok=true}catch(e){}
+  est(ok?'Archivo listo: '+nom+'. Envíalo por WhatsApp al Arquitecto DEC':'No se pudo descargar aquí: copia el código y pégalo en WhatsApp')};
+ $('bCop').onclick=async()=>{const t=$('waCod');try{await navigator.clipboard.writeText(t.value);est('Código copiado: pégalo en WhatsApp')}catch(e){t.select();est('Selecciona y copia el código (Ctrl+C)')}};
+}
+
+const tam=()=>{const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();if(st.v!=='3d'&&st.v!=='cam')corte(null,st.v);else if(tam.l&&D){corte('svgNS','ns');corte('svgEO','eo')}};
+const ro=new ResizeObserver(tam);ro.observe(box);
+const LBL=[],_v=new THREE.Vector3();let volM={},terr={},platM={},ghost,muros,linea,CASA=null;const casaM=[],arbM={},bordes=new THREE.Group();const lin=new THREE.Group();
+const cTer=new THREE.Color(0xf4efe4),cBase=new THREE.Color(0xb9ad98),cCut=new THREE.Color(0xf08a4b),cFill=new THREE.Color(0x5fc48a),cPlat=new THREE.Color(0xcdb88f);
+let POND=null;const cAgua=new THREE.Color(0x2f7fd0);
+function enPond(x,y){const p=D.estanque;let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function grid(z,colorFn){if(!POND&&D.estanque){POND=new Uint8Array(D.nx*D.ny);for(let j=0;j<D.ny;j++)for(let i=0;i<D.nx;i++)POND[j*D.nx+i]=enPond(D.x0+i*D.st,D.y0+j*D.st)?1:0}const {nx,ny,x0,y0,st:s}=D,pos=[],col=[],idx=new Int32Array(nx*ny).fill(-1),f=[];let n=0;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,v=z[k];if(v==null)continue;const wl=D.estanque_nivel-D.O[2],vv=POND&&POND[k]?Math.min(v,wl-.3):v;idx[k]=n++;pos.push(x0+i*s,y0+j*s,vv);const c=colorFn(k);col.push(c.r,c.g,c.b)}
+ for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=idx[j*nx+i],b=idx[j*nx+i+1],c=idx[(j+1)*nx+i+1],d=idx[(j+1)*nx+i];if(a>=0&&b>=0&&c>=0&&d>=0)f.push(a,b,c,a,c,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(f);g.computeVertexNormals();return g}
+function build(){
+ for(const k of ['proyecto','a','b']){const E=D.esc[k];
+  const g=grid(E.z,i=>{if(E.pid[i]>=0)return cPlat;const n=D.natural[i],v=E.z[i];if(n==null||v==null)return cBase;const d=n-v;if(d>.05)return cBase.clone().lerp(cCut,Math.min(1,.35+d/6));if(d<-.05)return cBase.clone().lerp(cFill,Math.min(1,.35-d/6));return cBase});
+  terr[k]=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:THREE.DoubleSide}));S.add(terr[k])}
+ for(const k of ['proyecto','a','b']){const E=D.esc[k],zp=E.z.map((v,i)=>E.pid[i]>=0?v:null);platM[k]=new THREE.Mesh(grid(zp,()=>cPlat),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}));S.add(platM[k])}
+ const etiqueta=(txt,col,esc)=>{const c=document.createElement('canvas'),x=c.getContext('2d');x.font='600 44px Inter,Segoe UI,sans-serif';const w=Math.ceil(x.measureText(txt).width)+28;c.width=w;c.height=64;x.fillStyle='rgba(7,9,13,.82)';x.beginPath();x.roundRect(0,0,w,64,18);x.fill();x.fillStyle=col;x.font='600 44px Inter,Segoe UI,sans-serif';x.textBaseline='middle';x.fillText(txt,14,34);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,sizeAttenuation:false}));s.userData.asp=w/64;s.userData.pr=Math.min(1.2,Math.max(.8,esc/5));s.renderOrder=10;LBL.push(s);return s};etiq=etiqueta;
+ const zN=(x,y)=>{const i0=Math.round((x-D.x0)/D.st),j0=Math.round((y-D.y0)/D.st);for(let r=0;r<8;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){const i=i0+di,j=j0+dj;if(i<0||j<0||i>=D.nx||j>=D.ny)continue;const v=D.natural[j*D.nx+i];if(v!=null)return v}return 60};
+ D.vert.forEach(([x,y],i)=>{const s=etiqueta(String(i+1),'#ff8fa3',6);s.position.set(x,y,zN(x,y)+4);lin.add(s)});
+ D.lados.forEach(L=>{const [x,y]=L.m,s=etiqueta(L.dist.toFixed(2)+' m',  '#f3f5f8',4.5);s.position.set(x+L.n[0]*7,y+L.n[1]*7,zN(x,y)+3);lin.add(s)});
+ S.add(lin);
+
+ ghost=new THREE.Mesh(grid(D.natural,()=>new THREE.Color(0xd8cdb8)),new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));S.add(ghost);
+ const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.Float32BufferAttribute(D.muros.v,3));mg.setIndex(D.muros.f);mg.computeVertexNormals();
+ muros=new THREE.Mesh(mg,new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.9}));S.add(muros);
+ const lp=D.lote.map(([x,y])=>new THREE.Vector3(x,y,0));
+ const zAt=(x,y)=>{const i0=Math.round((x-D.x0)/D.st),j0=Math.round((y-D.y0)/D.st);for(let r=0;r<6;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){const i=i0+di,j=j0+dj;if(i<0||j<0||i>=D.nx||j>=D.ny)continue;const v=D.natural[j*D.nx+i];if(v!=null)return v}return 60};
+ const L2=[...D.lote,D.lote[0]];lp.length=0;for(let n=0;n<L2.length-1;n++){const [x1,y1]=L2[n],[x2,y2]=L2[n+1],k=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/2));for(let t=0;t<k;t++){const x=x1+(x2-x1)*t/k,y=y1+(y2-y1)*t/k;lp.push(new THREE.Vector3(x,y,zAt(x,y)+.6))}}lp.push(lp[0].clone());
+ S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(lp),new THREE.LineBasicMaterial({color:0xc2253f})));
+ const BC={norte:0xf2f2ee,sur:0xffb347,oriente:0xff5fa2,poniente:0xb48cff};
+ for(const c of ['norte','sur','oriente','poniente']){const Ls=D.lados.filter(L=>L.card===c);const pts=[];Ls.forEach(L=>{const [a,b]=L.lado.split('-').map(n=>D.vert[+n-1]);const k=Math.max(2,Math.ceil(L.dist/2));for(let t=0;t<=k;t++){const x=a[0]+(b[0]-a[0])*t/k,y=a[1]+(b[1]-a[1])*t/k;pts.push(new THREE.Vector3(x,y,zAt(x,y)+.9))}});
+  if(pts.length<2)continue;const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),pts.length*2,.45,6,false),new THREE.MeshBasicMaterial({color:BC[c]}));bordes.add(tube);
+  const m=pts[Math.floor(pts.length/2)],tot=Ls.reduce((s,L)=>s+L.dist,0),s=etiqueta('Lindero '+c+' · '+tot.toFixed(2)+' m','#'+BC[c].toString(16).padStart(6,'0'),6.5);s.position.set(m.x,m.y,m.z+9);bordes.add(s)}
+ lin.add(bordes);
+ if(D.estanque&&D.estanque_nivel){const wl=D.estanque_nivel-D.O[2],sh=new THREE.Shape(D.estanque.map(([x,y])=>new THREE.Vector2(x,y)));const w=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0x2f7fd0,roughness:.12,metalness:.1,side:THREE.DoubleSide}));w.position.z=wl;w.renderOrder=2;S.add(w);
+  const sk=[],q=[...D.estanque,D.estanque[0]];for(let n=0;n<q.length-1;n++){const [x1,y1]=q[n],[x2,y2]=q[n+1],z1=zAt(x1,y1),z2=zAt(x2,y2);if(z1<wl||z2<wl)sk.push(x1,y1,wl,x2,y2,wl,x2,y2,Math.min(z2,wl),x1,y1,wl,x2,y2,Math.min(z2,wl),x1,y1,Math.min(z1,wl))}
+  const gs=new THREE.BufferGeometry();gs.setAttribute('position',new THREE.Float32BufferAttribute(sk,3));gs.computeVertexNormals();S.add(new THREE.Mesh(gs,new THREE.MeshStandardMaterial({color:0x8d7a5c,roughness:.95,side:THREE.DoubleSide})))}
+
+ if(D.estanque){const p=[];const q=[...D.estanque,D.estanque[0]];for(let n=0;n<q.length-1;n++){const [x1,y1]=q[n],[x2,y2]=q[n+1],k=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)));for(let t=0;t<k;t++){const x=x1+(x2-x1)*t/k,y=y1+(y2-y1)*t/k;p.push(new THREE.Vector3(x,y,zAt(x,y)+.5))}}p.push(p[0].clone());
+  S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:0x38c7ff})));const c=D.estanque.reduce((a,[x,y])=>[a[0]+x/D.estanque.length,a[1]+y/D.estanque.length],[0,0]);const s=etiqueta('Estanque · agua a '+(D.estanque_nivel||0).toFixed(2)+' msnm (propuesta)','#38c7ff',5);s.position.set(c[0],c[1],zAt(c[0],c[1])+7);S.add(s)}
+
+ linea={ns:new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xffd400,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false})),eo:new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xff8a1f,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}))};for(const k in linea){linea[k].renderOrder=9;S.add(linea[k])}
+}
+
+const MAT={muros:new THREE.MeshStandardMaterial({color:0xf2efe8,roughness:.85,side:THREE.DoubleSide}),losas:new THREE.MeshStandardMaterial({color:0xcfc8ba,roughness:.9,side:THREE.DoubleSide}),cubiertas:new THREE.MeshStandardMaterial({color:0x3d4148,roughness:.7,side:THREE.DoubleSide}),vidrio:new THREE.MeshStandardMaterial({color:0x9fc6dc,roughness:.1,metalness:.2,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false}),puertas:new THREE.MeshStandardMaterial({color:0x8a5a35,roughness:.7,side:THREE.DoubleSide}),agua:new THREE.MeshStandardMaterial({color:0x3f8fc4,roughness:.15,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})};
+
+const escM={};let etiq;
+function buildEsc(X){const mE=new THREE.MeshStandardMaterial({color:0xd9d2c3,roughness:.9}),mM=new THREE.MeshStandardMaterial({color:0xc9b48a,roughness:.85,side:THREE.DoubleSide});
+ for(const k in X){const g=new THREE.Group();
+  for(const e of X[k].esc){const s=new THREE.Group();let u=0,z=0;for(let n=0;n<e.n;n++){if(n>0&&n%10===0){const l=new THREE.Mesh(new THREE.BoxGeometry(1.2,e.ancho,z+.02),mE);l.position.set(u+.6,0,(z)/2);s.add(l);u+=1.2}
+    z+=e.per;const b=new THREE.Mesh(new THREE.BoxGeometry(.3,e.ancho,z),mE);b.position.set(u+.15,0,z/2);s.add(b);u+=.3}
+   s.rotation.z=e.ang;s.position.set(e.x,e.y,e.z0);g.add(s);
+   const t=etiq('Escalinata '+e.dh.toFixed(2)+' m · '+e.n+' peraltes','#e8dcc0',3.6);t.position.set(e.x+Math.cos(e.ang)*e.run/2,e.y+Math.sin(e.ang)*e.run/2,e.z0+e.dh+4);g.add(t)}
+  for(const m of X[k].mir){const d=new THREE.Mesh(new THREE.CircleGeometry(3.5,24,m.ang-Math.PI/2,Math.PI),mM);d.position.set(m.x,m.y,m.z+.05);g.add(d);
+   const t=etiq('Mirador propuesto · caída '+m.caida+' m','#ffd27a',4.2);t.position.set(m.x,m.y,m.z+6);g.add(t)}
+  S.add(g);escM[k]=g}
+ aplicar()}
+
+// terrazas: polígonos paralelos a fachadas (terrazas.json); losa beige blanco de 0.25 m con el piso al nivel del pasillo; sobre acero: vigas y columnas hasta el terreno
+function buildTer(TJ){const mL=new THREE.MeshStandardMaterial({color:0xf4efe4,roughness:.8}),mM=new THREE.MeshStandardMaterial({color:0xa9a398,roughness:.9,side:THREE.DoubleSide}),mA=new THREE.MeshStandardMaterial({color:0x2b2f36,metalness:.6,roughness:.4}),dm=new THREE.Object3D();
+ for(const k in TJ){const gV=new THREE.Group();
+  for(const t of TJ[k]){if(t.ext.length){const sh=new THREE.Shape(t.ext.map(([x,y])=>new THREE.Vector2(x,y)));t.holes.forEach(hh=>sh.holes.push(new THREE.Path(hh.map(([x,y])=>new THREE.Vector2(x,y)))));
+   const g=new THREE.ExtrudeGeometry(sh,{depth:.25,bevelEnabled:false});const m=new THREE.Mesh(g,mL);m.position.z=t.z-.25;gV.add(m)}
+   if(t.muro&&t.muro.length){const v=[];let hx=0,lp=null;for(const [x1,y1,x2,y2,t1,t2,b0] of t.muro){const b=b0??t.z;v.push(x1,y1,b,x2,y2,b,x2,y2,t2,x1,y1,b,x2,y2,t2,x1,y1,t1);const hh=Math.max(t1,t2)-b;if(hh>hx){hx=hh;lp=[(x1+x2)/2,(y1+y2)/2,Math.max(t1,t2)]}}
+    const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(v,3));gm.computeVertexNormals();gV.add(new THREE.Mesh(gm,mM));
+    if(lp){const e=etiq('Muro de contención · '+(t.largo?t.largo.toFixed(0)+' m · ':'')+'escalones de hasta '+Math.min(4,hx).toFixed(1)+' m','#e9e2d2',4.2);e.position.set(lp[0],lp[1],lp[2]+3);gV.add(e)}}
+   if(t.tipo!=='acero')continue;
+   if(t.cols.length){const geo=new THREE.BoxGeometry(.25,.25,1);geo.translate(0,0,.5);const im=new THREE.InstancedMesh(geo,mA,t.cols.length);t.cols.forEach(([x,y,zg],n)=>{dm.position.set(x,y,zg);dm.rotation.set(0,0,0);dm.scale.set(1,1,Math.max(.1,t.z-.6-zg));dm.updateMatrix();im.setMatrixAt(n,dm.matrix)});gV.add(im)}
+   if(t.vigas.length){const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mA,t.vigas.length);t.vigas.forEach(([x1,y1,x2,y2],n)=>{dm.position.set((x1+x2)/2,(y1+y2)/2,t.z-.425);dm.rotation.set(0,0,Math.atan2(y2-y1,x2-x1));dm.scale.set(Math.hypot(x2-x1,y2-y1),.2,.35);dm.updateMatrix();im.setMatrixAt(n,dm.matrix)});gV.add(im)}}
+  S.add(gV);volM[k]=gV}
+ aplicar()}
+function buildCasa(){for(const k in CASA.grupos)for(const G of CASA.grupos[k]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G.v,3));g.setIndex(G.f);g.computeVertexNormals();const m=new THREE.Mesh(g,MAT[k]);m.userData.g=G.g;S.add(m);casaM.push(m)}
+ // 21 dic: coníferas en acuarela con alfa (pinos, oyameles, cedros pintados por código), dos imágenes en cruz con el tronco al centro, en el lugar de cada cono
+ const ARB=[['pino_ancho',300/660],['pino_esbelto',300/660],['oyamel',300/660],['cedro',260/640],['pino_joven',300/520]],TL=new THREE.TextureLoader();
+ const crz=[0,Math.PI/2].map(a=>{const g=new THREE.PlaneGeometry(1,1);g.rotateX(Math.PI/2);g.rotateZ(a);g.translate(0,0,.5);return g});
+ const mats=ARB.map(([f])=>{const t=TL.load('arboles/'+f+'.png');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  const m=new THREE.MeshLambertMaterial({map:t,alphaTest:.4,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35});
+  return [m,new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:t,alphaTest:.4})]});
+ const azar=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)},dm=new THREE.Object3D();
+ for(const k of ['proyecto','a','b']){const E=D.esc[k],ok=CASA.arboles.filter(([x,y])=>{const i=Math.round((x-D.x0)/D.st),j=Math.round((y-D.y0)/D.st);if(i<0||j<0||i>=D.nx||j>=D.ny)return false;const n=D.natural[j*D.nx+i],v=E.z[j*D.nx+i];return n!=null&&v!=null&&Math.abs(n-v)<.3});
+  const por=ARB.map(()=>[]);ok.forEach((a,i)=>{const r1=azar(i+1),hh=a[3];let v=hh<9?(r1<.6?4:3):Math.floor(r1*4);por[v].push([a,i])});
+  const G=new THREE.Group();
+  por.forEach((L,v)=>{if(!L.length)return;for(const g of crz){const im=new THREE.InstancedMesh(g,mats[v][0],L.length);im.customDepthMaterial=mats[v][1];
+    L.forEach(([[x,y,z,hh,r],i],n)=>{const h2=hh*(.85+.3*azar(i+7)),w=h2*ARB[v][1]*(.8+.45*azar(i+13));dm.position.set(x,y,z-.3);dm.rotation.set(0,0,azar(i+3)*Math.PI);dm.scale.set(azar(i+5)<.5?-w:w,w,h2);dm.updateMatrix();im.setMatrixAt(n,dm.matrix)});
+    G.add(im)}});
+  S.add(G);arbM[k]=G;G.userData.n=ok.length}
+ aplicar()}
+const casaZ=k=>D.esc[k].niveles[3]-D.O[2];
+function aplicar(){solar();if(!D)return;cortar3D();
+ for(const k in terr){terr[k].visible=k===st.e&&st.capa!=='plat';platM[k].visible=k===st.e&&st.capa==='plat'}ghost.visible=st.nat&&st.v!=='cam';muros.visible=st.capa==='terreno'?false:st.capa==='plat'?true:st.mur;lin.visible=st.lin;platM[st.e].position.z=0;muros.position.z=casaZ(st.e)-(1762-D.O[2]);const verCasa=muros.visible;muros.visible=false;
+ const R0=D.esc.proyecto.rel,R1=D.esc[st.e].rel;casaM.forEach(m=>{m.visible=verCasa;m.position.z=D.datum-D.O[2]+(R1[m.userData.g]-R0[m.userData.g])});for(const k in escM)escM[k].visible=k===st.e&&verCasa;for(const k in volM)volM[k].visible=k===st.e&&st.capa!=='terreno';for(const k in arbM)arbM[k].visible=k===st.e&&st.capa==='todo'&&st.arb!==false;
+ if(st.pNS==null)st.pNS=centro('ns');if(st.pEO==null)st.pEO=centro('eo');
+ const utm=(ax,a)=>(ax==='x'?'E ':'N ')+(a+(ax==='x'?D.O[0]:D.O[1])).toLocaleString('es-MX',{minimumFractionDigits:1,maximumFractionDigits:1});
+ for(const k of ['ns','eo']){const [ax,a]=lineaCorte(k);$(k==='ns'?'uNS':'uEO').textContent=utm(ax,a);
+  const E=D.esc[st.e].z,{nx,ny,x0,y0,st:s}=D,p=[];if(ax==='x'){const i=Math.round((a-x0)/s);for(let j=0;j<ny;j++){const v=E[j*nx+i];if(v!=null)p.push(x0+i*s,y0+j*s,v+.4)}}else{const j=Math.round((a-y0)/s);for(let i=0;i<nx;i++){const v=E[j*nx+i];if(v!=null)p.push(x0+i*s,y0+j*s,v+.4)}}
+  const q=[];for(let i=0;i+5<p.length;i+=3){const ax=p[i],ay=p[i+1],az=p[i+2],bx=p[i+3],by=p[i+4],bz=p[i+5];if(Math.hypot(ax-bx,ay-by)>s*1.5)continue;q.push(ax,ay,az-.4,bx,by,bz-.4,bx,by,bz+2.1,ax,ay,az-.4,bx,by,bz+2.1,ax,ay,az+2.1)}
+   linea[k].geometry.dispose();linea[k].geometry=new THREE.BufferGeometry();linea[k].geometry.setAttribute('position',new THREE.Float32BufferAttribute(q,3));linea[k].visible=st.v==='3d'||st.v==='cam'}
+ $('posNS').value=st.pNS;$('posEO').value=st.pEO;
+ const E=D.esc[st.e];$('rot').innerHTML=`<b>${NOM[st.e]}</b> · ${SUB[st.e]} · corte ${fmt(E.corte)} m³ · relleno ${fmt(E.relleno)} m³`;
+ document.querySelectorAll('#gEsc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===st.e));
+ document.querySelectorAll('#gVis button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.v));
+ $('bNat').setAttribute('aria-pressed',st.nat);$('bLin').setAttribute('aria-pressed',st.lin);$('bArb').setAttribute('aria-pressed',st.arb!==false);document.querySelectorAll('#gCapa button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===st.capa));$('bMur').setAttribute('aria-pressed',st.capa==='terreno'?false:st.capa==='plat'?true:st.mur);
+ const es3=st.v==='3d'||st.v==='cam';$('corte').style.display=es3?'none':'block';R.domElement.style.visibility=es3?'visible':'hidden';$('pad').style.display=st.v==='cam'?'grid':'none';$('posNS').disabled=$('posEO').disabled=st.v==='cam';const lado=st.v==='3d';$('lado').style.display=lado?'flex':'none';R.domElement.style.width='100%';if(lado!==tam.l){tam.l=lado;tam()}if(lado){corte('svgNS','ns');corte('svgEO','eo')}if(st.v==='cam'&&!walk.on)entrar();if(st.v!=='cam'&&walk.on)salir();
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.e===st.e));
+ if(!es3)corte(null,st.v);save()}
+function lineaCorte(axIn){const {nx,ny,x0,y0,st:s}=D;
+ // N-S: corte a x fijo (recorre y); O-E: a y fijo
+ const xr=[x0+20,x0+(nx-1)*s-20],yr=[y0+20,y0+(ny-1)*s-20];
+ const ax=axIn||(st.v==='ns'||st.v==='eo'?st.v:st.ax),t=(ax==='eo'?st.pEO:st.pNS)/1000;
+ return ax==='eo'?['y',yr[0]+t*(yr[1]-yr[0]),[x0,x0+(nx-1)*s]]:['x',xr[0]+t*(xr[1]-xr[0]),[y0,y0+(ny-1)*s]]}
+function corte(svgId,axIn,col){const svg=$(svgId||'svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const chico=!!svgId;
+ const {nx,ny,x0,y0,st:s}=D,[ax,v]=lineaCorte(axIn),E=D.esc[st.e],pts=[];
+ if(ax==='x'){const i=Math.round((v-x0)/s);for(let j=0;j<ny;j++){const k=j*nx+i;pts.push([y0+j*s,D.natural[k],E.z[k],E.pid[k]])}}
+ else{const j=Math.round((v-y0)/s);for(let i=0;i<nx;i++){const k=j*nx+i;pts.push([x0+i*s,D.natural[k],E.z[k],E.pid[k]])}}
+ const q=pts.filter(p=>p[1]!=null&&p[2]!=null);if(q.length<2){svg.innerHTML=`<text x="20" y="40" fill="#a3adbb">Este corte no pasa por el lote; mueve la posición.</text>`;return}
+ const kk=[],zz=(ax==='x')?(()=>{const i=Math.round((v-x0)/s);for(const e of ['proyecto','a','b'])for(let j=0;j<ny;j++){const w=D.esc[e].z[j*nx+i];if(w!=null)kk.push(w)}})():(()=>{const j=Math.round((v-y0)/s);for(const e of ['proyecto','a','b'])for(let i=0;i<nx;i++){const w=D.esc[e].z[j*nx+i];if(w!=null)kk.push(w)}})();const zs=q.flatMap(p=>[p[1],p[2]]).concat(kk),zmin=Math.min(...zs)-2,zmax=Math.max(...zs)+2,dmin=q[0][0],dmax=q[q.length-1][0];
+ const ml=chico?46:58,mr=12,mt=chico?34:64,mb=chico?40:78,sx=d=>ml+(d-dmin)/(dmax-dmin)*(W-ml-mr),sy=z=>mt+(zmax-z)/(zmax-zmin)*(H-mt-mb);
+ // escala vertical real si cabe
+ let out='';const segs=(fn,col)=>{for(let n=0;n<q.length-1;n++){const [d1,a1,b1,p1]=q[n],[d2,a2,b2]=q[n+1];const t=fn(a1,b1);if(t)out+=`<polygon points="${sx(d1)},${sy(a1)} ${sx(d2)},${sy(a2)} ${sx(d2)},${sy(b2)} ${sx(d1)},${sy(b1)}" fill="${col}" opacity=".75"/>`}};
+ const pz=(H-mt-mb)/(zmax-zmin),dz=[1,2,5,10,20].find(d=>d*pz>=16)||20;for(let z=Math.ceil(zmin/dz)*dz;z<=zmax;z+=dz)out+=`<line x1="${ml}" x2="${W-mr}" y1="${sy(z)}" y2="${sy(z)}" stroke="#ffffff12"/><text x="${ml-8}" y="${sy(z)+4}" text-anchor="end" font-size="12" fill="#6f7a8a">${(z+D.O[2]).toFixed(0)}</text>`;
+ out+=`<polygon points="${q.map(p=>`${sx(p[0])},${sy(p[2])}`).join(' ')} ${sx(dmax)},${H-mb} ${sx(dmin)},${H-mb}" fill="#2a2620"/>`;
+ segs((a,b)=>a-b>.05,'#f08a4b');segs((a,b)=>b-a>.05,'#5fc48a');
+ for(let n=0;n<q.length-1;n++)if(q[n][3]>=0&&q[n+1][3]>=0)out+=`<line x1="${sx(q[n][0])}" x2="${sx(q[n+1][0])}" y1="${sy(q[n][2])}" y2="${sy(q[n+1][2])}" stroke="#cdb88f" stroke-width="5" stroke-linecap="round"/>`;
+ out+=`<polyline points="${q.map(p=>`${sx(p[0])},${sy(p[1])}`).join(' ')}" fill="none" stroke="#d8cdb8" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+ out+=`<polyline points="${q.map(p=>`${sx(p[0])},${sy(p[2])}`).join(' ')}" fill="none" stroke="#f3f5f8" stroke-width="1.4"/>`;
+ // etiquetas de plataformas
+ const seen=new Set();for(const p of q)if(p[3]>=0&&!seen.has(p[3])){seen.add(p[3]);const P=D.plats[p[3]];const r=E.rel[p[3]];out+=`<text x="${sx(p[0])+4}" y="${sy(p[2])-10}" font-size="12" fill="#8de3df">${P.nombre} ${r>=0?'+':''}${r.toFixed(2)}</text>`}
+ const lab=ax==='x'?['Sur','Norte']:['Poniente','Oriente'];out+=`<text x="${W-mr}" y="${mt-(chico?12:24)}" text-anchor="end" font-size="13" fill="${col||(ax==='x'?'#ffd400':'#ff8a1f')}">Corte ${ax==='x'?'N-S en E':'O-E en N'} ${(v+(ax==='x'?D.O[0]:D.O[1])).toFixed(1)}</text>`;
+ out+=`<text x="${ml}" y="${H-mb+20}" font-size="13" fill="#a3adbb">${lab[0]}</text><text x="${W-mr}" y="${H-mb+20}" text-anchor="end" font-size="13" fill="#a3adbb">${lab[1]}</text>`;
+ if(!chico)out+=`<text x="${(W)/2}" y="${H-mb+20}" text-anchor="middle" font-size="12" fill="#6f7a8a">${(dmax-dmin).toFixed(0)} m · alturas exageradas ×${(((H-mt-mb)/(zmax-zmin))/((W-ml-mr)/(dmax-dmin))).toFixed(1)} · línea punteada = terreno natural</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=out}
+function tablas(){
+ const ks=['proyecto','b','a'],mx=Math.max(...ks.map(k=>D.esc[k].corte+D.esc[k].relleno+D.esc[k].despalme));
+ $('barras').innerHTML=ks.map(k=>{const E=D.esc[k],w=v=>(v/mx*100).toFixed(1)+'%';return `<div class="bar"><span>${NOM[k].split(' · ')[0]}</span><div><s style="width:${w(E.corte)};background:var(--cut)"></s><s style="width:${w(E.relleno)};background:var(--fill)"></s><s style="width:${w(E.despalme)};background:#8a7b62"></s></div><em>${fmt(E.corte+E.relleno+E.despalme)} m³</em></div>`}).join('')+`<p style="font-size:13px;color:var(--dim);margin:6px 0 0">Naranja: corte · Verde: relleno · Café: despalme</p>`;
+ $('cards').innerHTML=ks.map(k=>{const E=D.esc[k];return `<div class="card" data-e="${k}"><h3>${NOM[k].split(' · ')[0]}</h3><p>${SUB[k]}</p><div class="kv"><span>Corte</span><b>${fmt(E.corte)} m³</b><span>Relleno (de banco)</span><b>${fmt(E.relleno)} m³</b><span>Despalme 0.50 m</span><b>${fmt(E.despalme)} m³</b><span>Corte más profundo</span><b>${E.corte_max.toFixed(1)} m</b><span>Superficie tocada</span><b>${fmt(E.area_mov)} m²</b><span>Muro más alto entre plataformas</span><b>${Math.max(...E.muros.map(m=>m[2])).toFixed(2)} m</b></div></div>`}).join('');
+ $('tlin').innerHTML=`<thead><tr><th>Lado</th><th>Rumbo</th><th>Distancia</th><th>Da hacia</th><th>Lindero</th></tr></thead><tbody>`+D.lados.map(L=>`<tr><td>${L.lado}</td><td>${L.rumbo}</td><td class="n">${L.dist.toFixed(2)} m</td><td>${L.da}</td><td>${L.card}</td></tr>`).join('')+`</tbody>`;
+ document.querySelectorAll('.card').forEach(c=>c.onclick=()=>cambiaEsc(c.dataset.e));
+ const P=D.plats;$('tniv').innerHTML=`<thead><tr><th>Plataforma</th><th>Área</th>${ks.map(k=>`<th>${NOM[k].split(' · ')[0]}</th>`).join('')}</tr></thead><tbody>`+P.map((p,i)=>`<tr><td>${p.nombre}</td><td class="n">${fmt(p.area)} m²</td>${ks.map(k=>{const r=D.esc[k].rel[i];return `<td class="n">${r>=0?'+':''}${r.toFixed(2)} <span style="color:var(--dim)">(${D.esc[k].niveles[i].toFixed(2)})</span></td>`}).join('')}</tr>`).join('')+`</tbody>`}
+document.querySelectorAll('#gEsc button').forEach(b=>b.onclick=()=>cambiaEsc(b.dataset.e));
+const centro=v=>{const p=D.plats[3].p,c=[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length],{nx,ny,x0,y0,st:s}=D;
+ return v==='eo'?Math.round((c[1]-(y0+20))/((y0+(ny-1)*s-20)-(y0+20))*1000):Math.round((c[0]-(x0+20))/((x0+(nx-1)*s-20)-(x0+20))*1000)};
+document.querySelectorAll('#gVis button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='ns'||b.dataset.v==='eo')st.ax=b.dataset.v;st.v=b.dataset.v;aplicar()});
+$('posNS').oninput=e=>{st.pNS=+e.target.value;st.cax='ns';aplicar()};$('posEO').oninput=e=>{st.pEO=+e.target.value;st.cax='eo';aplicar()};
+// corte en vivo del 3D completo (regla 21 dic): la última barra que se movió manda; se ve un solo lado
+function cortar3D(){const PCOR=cortar3D.p||(cortar3D.p=new THREE.Plane());const on=!!st.cor;$('corBar').hidden=!(on&&(st.v==='3d'||st.v==='cam'));$('bCor').setAttribute('aria-pressed',on);$('bLad').disabled=!on;
+ if(!on||!D){R.clippingPlanes=[];return}const [ax,v]=lineaCorte(st.cax||'ns'),sg=st.clad?-1:1;
+ PCOR.normal.set(ax==='x'?-sg:0,ax==='y'?-sg:0,0);PCOR.constant=sg*v;R.clippingPlanes=[PCOR];
+ // queda la mitad donde normal·p+constante ≥ 0: N-S sg=1 → poniente (x ≤ corte); O-E sg=1 → sur (y ≤ corte)
+ const lado=ax==='x'?(sg>0?'poniente':'oriente'):(sg>0?'sur':'norte'),otro={poniente:'oriente',oriente:'poniente',sur:'norte',norte:'sur'}[lado];
+ $('bLado2').textContent=`Corte ${ax==='x'?'N-S':'O-E'} · se ve el lado ${lado} · ⇄ ver ${otro}`;$('bLado2').style.setProperty('--cc',ax==='x'?'#ffd400':'#ff8a1f')}
+$('bCor').onclick=()=>{st.cor=!st.cor;if(st.cor&&st.v!=='3d'&&st.v!=='cam'){st.v='3d'}aplicar()};
+$('bLad').onclick=()=>{st.clad=!st.clad;aplicar()};
+$('bLado2').onclick=()=>{st.clad=!st.clad;aplicar()};$('bCerrar').onclick=()=>{st.cor=false;aplicar()};
+// tocar la cortina amarilla o naranja en el 3D corta ahí (un toque, no un arrastre)
+{const rc=new THREE.Raycaster(),m=new THREE.Vector2();let p0=null;
+ R.domElement.addEventListener('pointerdown',e=>{p0=[e.clientX,e.clientY]});
+ R.domElement.addEventListener('pointerup',e=>{if(!p0||st.v!=='3d'||!D)return;const mv=Math.hypot(e.clientX-p0[0],e.clientY-p0[1]);p0=null;if(mv>6)return;
+  const r=R.domElement.getBoundingClientRect();m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(m,C);
+  let k=null;const hl=rc.intersectObjects([linea.ns,linea.eo],false);if(hl.length)k=hl[0].object===linea.ns?'ns':'eo';
+  if(!k){const h=rc.intersectObjects(S.children,true).find(i=>i.object.isMesh&&i.object.visible);
+   if(h){const tol=Math.max(2,h.distance*.025);let best=tol;for(const q of ['ns','eo']){const [ax,v]=lineaCorte(q),d=Math.abs((ax==='x'?h.point.x:h.point.y)-v);if(d<best){best=d;k=q}}}}
+  if(k){st.cax=k;st.cor=true;aplicar()}});}
+$('bNat').onclick=()=>{st.nat=!st.nat;aplicar()};$('bLin').onclick=()=>{st.lin=!st.lin;aplicar()};$('bArb').onclick=()=>{st.arb=st.arb===false;aplicar()};document.querySelectorAll('#gCapa button').forEach(b=>b.onclick=()=>{st.capa=b.dataset.c;if(st.v!=='3d'&&st.v!=='cam')st.v='3d';aplicar()});$('bMur').onclick=()=>{st.mur=!st.mur;st.capa='todo';aplicar()};$('bIni').onclick=()=>{st.v='3d';ini();aplicar()};
+const walk={on:false,x:0,y:0,h:0,yaw:Math.PI/2,pitch:-.08,k:{},t:0};
+// al cambiar de opción caminando, el ojo conserva su cota: el terreno no se mueve, solo cambian las plataformas
+function cambiaEsc(e){const ojo=walk.on?(zAt(walk.x,walk.y)??60)+1.6+walk.h:null;st.e=e;if(ojo!=null){const z=zAt(walk.x,walk.y)??60;walk.h=Math.max(0,ojo-z-1.6)}aplicar()}
+function zAt(x,y){const E=D.esc[st.e].z,{nx,ny,x0,y0,st:s}=D,fi=(x-x0)/s,fj=(y-y0)/s,i=Math.floor(fi),j=Math.floor(fj);if(i<0||j<0||i>=nx-1||j>=ny-1)return null;
+ const g=(a,b)=>E[b*nx+a],v=[g(i,j),g(i+1,j),g(i,j+1),g(i+1,j+1)];if(v.some(q=>q==null))return null;const u=fi-i,w=fj-j;return v[0]*(1-u)*(1-w)+v[1]*u*(1-w)+v[2]*(1-u)*w+v[3]*u*w}
+function entrar(){const p=D.plats[2].p;walk.x=p.reduce((a,q)=>a+q[0],0)/p.length;walk.y=p.reduce((a,q)=>a+q[1],0)/p.length;walk.yaw=Math.PI/2+.5;walk.pitch=-.05;walk.h=0;walk.on=true;O.enabled=false;S.background=new THREE.Color(0xc9d9e8);C.fov=62;C.near=.1;C.updateProjectionMatrix()}
+function salir(){walk.on=false;S.background=null;O.enabled=true;C.fov=40;C.near=1;C.updateProjectionMatrix();ini()}
+addEventListener('keydown',e=>{if(!walk.on)return;const m={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'sl',KeyD:'sr',ArrowLeft:'l',ArrowRight:'r',KeyE:'u',Space:'u',PageUp:'u',KeyQ:'d',KeyC:'d',PageDown:'d'}[e.code];if(m){walk.k[m]=1;e.preventDefault()}if(e.shiftKey)walk.k.run=1});
+// si la ventana pierde el foco (otra app, la llamada), el visor no recibe el soltar tecla: se frena todo
+const alto=()=>{for(const q in walk.k)walk.k[q]=0};document.getElementById('bAlto').onclick=alto;addEventListener('blur',alto);document.addEventListener('visibilitychange',alto);addEventListener('keydown',e=>{if(e.code==='Escape')alto()});
+addEventListener('keyup',e=>{const m={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'sl',KeyD:'sr',ArrowLeft:'l',ArrowRight:'r',KeyE:'u',Space:'u',PageUp:'u',KeyQ:'d',KeyC:'d',PageDown:'d'}[e.code];if(m)walk.k[m]=0;if(!e.shiftKey)walk.k.run=0});
+document.querySelectorAll('#pad button[data-k]').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();walk.k[k]=1},off=()=>walk.k[k]=0;b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+{let drag=null;R.domElement.addEventListener('pointerdown',e=>{if(walk.on)drag=[e.clientX,e.clientY]});addEventListener('pointerup',()=>drag=null);
+ addEventListener('pointermove',e=>{if(!drag||!walk.on)return;walk.yaw-=(e.clientX-drag[0])*.004;walk.pitch=Math.max(-1.2,Math.min(1.2,walk.pitch-(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]})}
+function paso(dt){const k=walk.k,v=(k.run?9:3.5)*dt;walk.yaw+=((k.l?1:0)-(k.r?1:0))*1.6*dt;
+ const f=(k.f?1:0)-(k.b?1:0),s=(k.sl?1:0)-(k.sr?1:0),cx=Math.cos(walk.yaw),cy=Math.sin(walk.yaw),nx=walk.x+(cx*f-cy*s)*v,ny=walk.y+(cy*f+cx*s)*v;
+ if(zAt(nx,ny)!=null){walk.x=nx;walk.y=ny}
+ walk.h=Math.max(0,Math.min(300,walk.h+((k.u?1:0)-(k.d?1:0))*(k.run?24:6)*dt));
+ const z=zAt(walk.x,walk.y)??60,ojo=z+1.6+walk.h;C.position.set(walk.x,walk.y,ojo);
+ C.lookAt(walk.x+Math.cos(walk.yaw)*Math.cos(walk.pitch),walk.y+Math.sin(walk.yaw)*Math.cos(walk.pitch),ojo+Math.sin(walk.pitch));
+ if((walk.t+=dt)>.25){walk.t=0;const E=D.esc[st.e];$('rot').innerHTML=`<b>Caminando · ${NOM[st.e].split(' · ')[0]}</b> · UTM 14Q E ${(walk.x+D.O[0]).toFixed(1)} N ${(walk.y+D.O[1]).toFixed(1)} · ${walk.h>0.05?`volando a ${(walk.h+1.6).toFixed(1)} m sobre el terreno (${(ojo+D.O[2]).toFixed(1)} msnm)`:`pisas en ${(z+D.O[2]).toFixed(2)} msnm`} · W A S D o flechas · E o Espacio sube, Q o C baja · Esc detiene · arrastra para mirar, Mayús para ir rápido`}}
+let tPrev=performance.now();
+R.setAnimationLoop(()=>{const t=performance.now(),dt=Math.min(.1,(t-tPrev)/1000);tPrev=t;if(walk.on&&D)paso(dt);else O.update();
+ {const k=2*Math.tan(C.fov*Math.PI/360)/Math.max(1,R.domElement.clientHeight);for(const s of LBL){const d=C.position.distanceTo(s.getWorldPosition(_v)),px=Math.max(7,Math.min(14,5+d/22))*s.userData.pr;s.scale.set(px*k*s.userData.asp,px*k,1)}}R.render(S,C)});
+
+try{
+ const r=await fetch('datos.json');if(!r.ok)throw new Error(r.status);const rd=r.body.getReader();let n=0,parts=[];
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('carga').textContent=`Cargando terreno… ${(n/1048576).toFixed(1)} MB`}
+ D=JSON.parse(await new Blob(parts).text());build();fetch('casa.json').then(r=>r.json()).then(c=>{CASA=c;buildCasa()}).catch(e=>console.warn('casa',e));fetch('escalinatas.json').then(r=>r.json()).then(buildEsc).catch(e=>console.warn('esc',e));fetch('terrazas.json').then(r=>r.json()).then(buildTer).catch(e=>console.warn('ter',e));tablas();$('carga').remove();tam();aplicar();
+}catch(e){$('carga').textContent='No se pudo cargar el terreno ('+e.message+').'}
+{const VIS=['Vista aérea desde el suroeste','Vista aérea desde el noreste','Vista cercana a las terrazas'],NOM={proyecto:'Proyecto',b:'Propuesta 1',a:'Propuesta 2'};let gk='proyecto',gi=0;const gal=$('gal');
+ const pinta=()=>{gal.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===gk));$('gImg').src='renders/'+gk+'_'+(gi+1)+'.jpg';$('gImg').alt=NOM[gk]+' · '+VIS[gi];$('gCap').textContent=NOM[gk]+' · '+VIS[gi]+' · render en Blender sobre el modelo de estudio, luz de tarde (21 mar, 17:15)';
+  $('gMini').innerHTML=VIS.map((v,i)=>'<img src="renders/'+gk+'_'+(i+1)+'.jpg" alt="'+v+'" data-i="'+i+'"'+(i===gi?' aria-current="true"':'')+'>').join('')};
+ $('gMini').onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null){gi=+i;pinta()}};
+ gal.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gk=b.dataset.g;pinta()});
+ const cierra=()=>{gal.hidden=true;$('bRen').setAttribute('aria-expanded','false')};$('gCer').onclick=cierra;
+ $('bRen').onclick=()=>{gk=st.e||'proyecto';gi=0;pinta();gal.hidden=false;$('bRen').setAttribute('aria-expanded','true');alto()};
+ addEventListener('keydown',e=>{if(gal.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight'){gi=(gi+1)%3;pinta()}if(e.key==='ArrowLeft'){gi=(gi+2)%3;pinta()}});}
+window.__S={S,C,R,O,lin,zAt,D:()=>D};window.__render=(k,v,P0)=>{st.e=k;st.v='3d';st.sol=true;st.sm=3;st.sh=17.25;st.nat=false;aplicar();
+ S.traverse(o=>{if(o.isSprite||o.isLine||o.isLineSegments)o.visible=false});lin.visible=false;
+ R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
+ // render: terreno con colores naturales (bosque, tierra en taludes, piso claro en plataformas), no los del análisis
+ S.children.forEach(m=>{if(!m.isMesh||!m.geometry.attributes.color||m.userData.nat||m.geometry.attributes.position.count<20000)return;const c=m.geometry.attributes.color,n=(m.geometry.computeVertexNormals(),m.geometry.attributes.normal),A=new THREE.Color(0x5f6a3e),B=new THREE.Color(0x7a6a48),E=new THREE.Color(0x9a7552),P=new THREE.Color(0xd9d1bf),t=new THREE.Color();
+  for(let i=0;i<c.count;i++){const r=c.getX(i),g=c.getY(i),bb=c.getZ(i),nz=Math.abs(n.getZ(i));if(bb>.6&&r<.4)t.copy(P);else if(r>.6)t.copy(E);else{t.copy(A).lerp(B,Math.min(1,Math.max(0,(.97-nz)*4)));if(nz<.72)t.copy(E);const j=(Math.sin(i*12.9898)*43758.5453)%1*.06;t.offsetHSL(0,0,j)}c.setXYZ(i,t.r,t.g,t.b)}c.needsUpdate=true;m.userData.nat=true});
+ if(!S.userData.cielo){const c=document.createElement('canvas');c.width=2;c.height=512;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#5d86b8');g.addColorStop(.6,'#bfd0de');g.addColorStop(1,'#e8dcc6');x.fillStyle=g;x.fillRect(0,0,2,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;S.userData.cielo=t;
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshStandardMaterial({color:0x77804f,roughness:1}));pl.position.set(70,100,15);pl.receiveShadow=true;S.add(pl)}
+ S.background=S.userData.cielo;S.fog=new THREE.Fog(0xcfd8dc,320,1300);
+ const T=new THREE.Vector3(72,100,62),P=P0||[[-70,-95,120],[95,85,95],[15,88,32]][v];
+ R.setPixelRatio(1);R.setSize(1920,1080,false);C.aspect=16/9;C.fov=38;C.updateProjectionMatrix();
+ C.position.set(T.x+P[0],T.y+P[1],T.z+P[2]);O.target.copy(T);C.lookAt(T);R.render(S,C);return R.domElement.toDataURL('image/jpeg',.9)};
+</script>
+<div id="gal" hidden role="dialog" aria-label="Renders"><div class="top"><h2>Renders</h2><button data-g="proyecto">Proyecto</button><button data-g="b">Propuesta 1</button><button data-g="a">Propuesta 2</button><button class="x" id="gCer">Cerrar ✕</button></div>
+<figure><img id="gImg" alt=""><figcaption id="gCap"></figcaption></figure><div class="mini" id="gMini"></div></div>
+</body>
+</html>
