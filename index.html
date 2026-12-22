@@ -220,7 +220,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const $=i=>document.getElementById(i);
 const NOM={proyecto:'Proyecto',b:'Propuesta 1 · todo sube 3.60 m',a:'Propuesta 2 · exterior escalonado'};
 const SUB={proyecto:'Plataformas del plano, en sus niveles',b:'Mismos desniveles; todo el conjunto sube 3.60 m',a:'Casa +1.10 m; plaza, patio y estacionamiento reajustados (muros ≤ 4 m)'};
-let D,st={e:'b',v:'3d',pos:500,pNS:null,pEO:null,nat:false,mur:true,ax:'ns',capa:'todo',lin:true,arb:true,sol:false,sh:12,sm:12};
+let D,st={e:'b',v:'3d',pos:500,pNS:null,pEO:null,nat:false,mur:true,ax:'ns',capa:'todo',lin:true,arb:true,sol:true,sh:12,sm:12};
 // 21 dic: no se restaura la sesión anterior; las dos ligas arrancan igual, en la vista de vuelo
 const save=()=>{try{localStorage.setItem('pasalagua-prop',JSON.stringify(st))}catch{}};
 const fmt=n=>Math.round(n).toLocaleString('es-MX');
