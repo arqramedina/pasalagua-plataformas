@@ -33,7 +33,7 @@ h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-weight:620;margin:0 0 1
 #lado svg{flex:1;width:100%;min-height:0;border-radius:12px;background:#07090d}
 #lado .sn{border:2px solid #ffd400}#lado .se{border:2px solid #ff8a1f}
 
-#rot{position:absolute;left:14px;top:12px;padding:8px 12px;border-radius:12px;background:#07090dd9;border:1px solid #ffffff30;font-size:14px;color:#e6ebf2;max-width:calc(100% - 28px)}
+#norte{position:absolute;right:14px;top:12px;width:64px;height:64px;pointer-events:none;filter:drop-shadow(0 2px 4px #000a)}#rot{position:absolute;left:14px;top:12px;padding:8px 12px;border-radius:12px;background:#07090dd9;border:1px solid #ffffff30;font-size:14px;color:#e6ebf2;max-width:calc(100% - 28px)}
 #rot b{color:var(--lima)}
 #ley{position:absolute;right:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60%}
 #ley span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#07090dd9;border:1px solid #ffffff22;font-size:13px}
@@ -125,6 +125,7 @@ footer{padding-top:30px;color:var(--dim);font-size:13px}
   <div id="carga">Cargando terreno…</div>
   <div id="corte"><svg id="svg" role="img" aria-label="Corte del terreno"></svg></div>
   <div id="rot"></div>
+  <svg id="norte" viewBox="-32 -32 64 64" role="img" aria-label="Norte"><circle r="30" fill="#07090dd9" stroke="#ffffff40"/><g id="nAg"><path d="M0 -13 L6 3 L0 0 L-6 3Z" fill="#ff5a5a"/><path d="M0 13 L6 3 L0 0 L-6 3Z" fill="#e6ebf2" opacity=".5"/></g><text id="nN" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">N</text></svg>
   <div id="corBar" hidden><button id="bLado2"></button><button id="bCerrar">✕ Cerrar corte</button></div>
   <div id="pad" aria-label="Controles para caminar"><button id="bAlto" aria-label="Alto: detener todo" title="Alto (Esc)">■</button><button data-k="f" aria-label="Adelante">▲</button><span></span><button data-k="u" aria-label="Subir">⤒</button><button data-k="l" aria-label="Girar a la izquierda">◀</button><button data-k="b" aria-label="Atrás">▼</button><button data-k="r" aria-label="Girar a la derecha">▶</button><button data-k="d" aria-label="Bajar">⤓</button></div>
   <div id="ley"><span><i style="background:var(--plat)"></i>Plataforma</span><span><i style="background:#f4efe4"></i>Terraza o patio nuevo (sobre relleno, sobre vigas y columnas de acero, o excavado con muro de contención)</span><span><i style="background:var(--cut)"></i>Corte</span><span><i style="background:var(--fill)"></i>Relleno</span><span><i style="background:#b9ad98"></i>Terreno sin tocar</span></div>
@@ -491,7 +492,7 @@ function paso(dt){const k=walk.k,v=(k.run?9:3.5)*dt;walk.yaw+=((k.l?1:0)-(k.r?1:
  C.lookAt(walk.x+Math.cos(walk.yaw)*Math.cos(walk.pitch),walk.y+Math.sin(walk.yaw)*Math.cos(walk.pitch),ojo+Math.sin(walk.pitch));
  if((walk.t+=dt)>.25){walk.t=0;const E=D.esc[st.e];$('rot').innerHTML=`<b>Caminando · ${NOM[st.e].split(' · ')[0]}</b> · UTM 14Q E ${(walk.x+D.O[0]).toFixed(1)} N ${(walk.y+D.O[1]).toFixed(1)} · ${walk.h>0.05?`volando a ${(walk.h+1.6).toFixed(1)} m sobre el terreno (${(ojo+D.O[2]).toFixed(1)} msnm)`:`pisas en ${(z+D.O[2]).toFixed(2)} msnm`} · W A S D o flechas · E o Espacio sube, Q o C baja · Esc detiene · arrastra para mirar, Mayús para ir rápido`}}
 let tPrev=performance.now();
-R.setAnimationLoop(()=>{const t=performance.now(),dt=Math.min(.1,(t-tPrev)/1000);tPrev=t;if(walk.on&&D)paso(dt);else O.update();
+R.setAnimationLoop(()=>{{const dx=O.target.x-C.position.x,dy=O.target.y-C.position.y,a=-Math.atan2(dx,dy),ag=document.getElementById('nAg'),nn=document.getElementById('nN');if(ag){ag.setAttribute('transform','rotate('+(a*180/Math.PI).toFixed(1)+')');nn.setAttribute('x',(Math.sin(a)*21).toFixed(1));nn.setAttribute('y',(-Math.cos(a)*21).toFixed(1))}}const t=performance.now(),dt=Math.min(.1,(t-tPrev)/1000);tPrev=t;if(walk.on&&D)paso(dt);else O.update();
  {const k=2*Math.tan(C.fov*Math.PI/360)/Math.max(1,R.domElement.clientHeight);for(const s of LBL){const d=C.position.distanceTo(s.getWorldPosition(_v)),px=Math.max(7,Math.min(14,5+d/22))*s.userData.pr;s.scale.set(px*k*s.userData.asp,px*k,1)}}R.render(S,C)});
 
 try{
