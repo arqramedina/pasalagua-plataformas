@@ -220,7 +220,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const $=i=>document.getElementById(i);
 const NOM={proyecto:'Proyecto',b:'Propuesta 1 · todo sube 3.60 m',a:'Propuesta 2 · exterior escalonado'};
 const SUB={proyecto:'Plataformas del plano, en sus niveles',b:'Mismos desniveles; todo el conjunto sube 3.60 m',a:'Casa +1.10 m; plaza, patio y estacionamiento reajustados (muros ≤ 4 m)'};
-let D,st={e:'b',v:'3d',pos:500,pNS:null,pEO:null,nat:false,mur:true,ax:'ns',capa:'todo',lin:true,arb:true,sol:true,sh:12,sm:12};
+let D,st={e:'a',v:'3d',pos:500,pNS:null,pEO:null,nat:false,mur:true,ax:'ns',capa:'todo',lin:true,arb:true,sol:true,sh:12,sm:12};
 // 21 dic: no se restaura la sesión anterior; las dos ligas arrancan igual, en la vista de vuelo
 const save=()=>{try{localStorage.setItem('pasalagua-prop',JSON.stringify(st))}catch{}};
 const fmt=n=>Math.round(n).toLocaleString('es-MX');
@@ -229,7 +229,7 @@ const box=$('vista'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.se
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(40,1,1,3000);C.up.set(0,0,1);
 S.fog=null;S.add(new THREE.HemisphereLight(0xdde6f5,0x3a3026,1.25));const sol=new THREE.DirectionalLight(0xfff1dd,1.7);sol.position.set(-120,-160,220);S.add(sol);
 const O=new OrbitControls(C,R.domElement);O.enableDamping=true;O.maxPolarAngle=Math.PI*.49;
-const ini=()=>{C.position.set(132,178,188);O.target.set(96,66,60);O.update()};ini();
+const ini=()=>{C.position.set(300.7,64.2,142);O.target.set(95.2,67.3,57);O.update()};ini();
 // Estudio solar real (21 dic): sol calculado (NOAA) para lat 19.214193 N, lon 100.211570 O (pin de Google Maps), hora del centro de México (UTC-6, sin horario de verano), día 21 de cada mes.
 // Azimut corregido a norte de cuadrícula UTM (convergencia -0.40°). Sombras del conjunto completo: terreno, construcciones, terrazas y árboles.
 const LAT=19.214193,LON=-100.21157,TZ=-6,GAM=-0.40,MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
