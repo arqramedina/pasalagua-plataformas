@@ -209,11 +209,11 @@ footer{padding-top:30px;color:var(--dim);font-size:13px}
 <footer>Estudio volumétrico provisional · Arquitectura Aumentada · Auditor: Arquitecto DEC. Malla web de 1 m; volúmenes calculados a 0.50 m.</footer>
 
 <nav aria-label="Herramientas"><div class="in">
- <div class="g" id="gIni"><button id="bIni">Vista inicial</button><button id="bNV" title="Vista desde arriba con el norte hacia arriba">Norte vertical</button></div>
+ <div class="g" id="gIni"><button id="bIni">Vista inicial</button><button id="bNV" title="Vista desde arriba con el norte hacia arriba">Norte vertical</button><button id="bCmn" aria-pressed="false" title="Caminos existentes trazados sobre el satélite">Caminos</button><button id="bMur" aria-pressed="true">Construcciones</button></div>
  <div class="g" id="gEsc"><span>Escenario</span><button data-e="proyecto">Proyecto</button><button data-e="b">Propuesta 1</button><button data-e="a">Propuesta 2</button></div>
  <div class="g" id="gVis"><span>Vista</span><button data-v="3d">3D</button><button data-v="ns">Corte N-S</button><button data-v="eo">Corte O-E</button><button data-v="cam">Caminar</button></div>
  <div class="g" id="gCapa"><span>Mostrar</span><button data-c="todo">Todo</button><button data-c="terreno">Terreno y plataformas</button><button data-c="plat">Plataformas y construcciones</button></div>
- <div class="g"><button id="bLin" aria-pressed="true">Linderos</button><button id="bNat" aria-pressed="false">Terreno natural</button><button id="bArb" aria-pressed="true">Árboles</button><button id="bCmn" aria-pressed="false" title="Caminos existentes trazados sobre Google Earth">Caminos</button><button id="bMur" aria-pressed="true">Construcciones</button><button id="bRen" aria-expanded="false">📷 Renders</button><button id="bCam" class="rojo" aria-expanded="false">Cambios</button></div>
+ <div class="g"><button id="bLin" aria-pressed="true">Linderos</button><button id="bNat" aria-pressed="false">Terreno natural</button><button id="bArb" aria-pressed="true">Árboles</button><button id="bRen" aria-expanded="false">📷 Renders</button><button id="bCam" class="rojo" aria-expanded="false">Cambios</button></div>
 </div></nav>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -479,9 +479,9 @@ $('bNat').onclick=()=>{st.nat=!st.nat;aplicar()};$('bLin').onclick=()=>{st.lin=!
   return z(i,j)*(1-fu)*(1-fv)+z(i+1,j)*fu*(1-fv)+z(i,j+1)*(1-fu)*fv+z(i+1,j+1)*fu*fv};
  const zT=(x,y)=>{const n=natV(x,y);return n!=null?n:extZ(x,y)-.4};
  const armaCmn=()=>{const m=CMK.malla;gCmn=new THREE.Group();const pos=[],idx=[],lin=[];
-  for(let j=0;j<m.ny;j++)for(let i=0;i<m.nx;i++){const x=m.x0+i*m.st,y=m.y0+j*m.st;pos.push(x,y,m.z[j*m.nx+i]-.4)}
+  for(let j=0;j<m.ny;j++)for(let i=0;i<m.nx;i++){const x=m.x0+i*m.st,y=m.y0+j*m.st,n=natV(x,y),e=m.z[j*m.nx+i]-.4;pos.push(x,y,n!=null?Math.min(e,n)-3:e)}
   const dentro=(i,j)=>natV(m.x0+i*m.st,m.y0+j*m.st)!=null;
-  for(let j=0;j<m.ny-1;j++)for(let i=0;i<m.nx-1;i++){if(dentro(i,j)||dentro(i+1,j)||dentro(i,j+1)||dentro(i+1,j+1))continue;const a=j*m.nx+i,b=a+1,c=a+m.nx,d=c+1;idx.push(a,b,d,a,d,c);
+  for(let j=0;j<m.ny-1;j++)for(let i=0;i<m.nx-1;i++){if(dentro(i,j)&&dentro(i+1,j)&&dentro(i,j+1)&&dentro(i+1,j+1))continue;const a=j*m.nx+i,b=a+1,c=a+m.nx,d=c+1;idx.push(a,b,d,a,d,c);
    lin.push(...pos.slice(a*3,a*3+3),...pos.slice(b*3,b*3+3),...pos.slice(a*3,a*3+3),...pos.slice(c*3,c*3+3))}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
   const t=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xdcefcf,side:THREE.DoubleSide}));t.receiveShadow=true;gCmn.add(t);
@@ -492,11 +492,11 @@ $('bNat').onclick=()=>{st.nat=!st.nat;aplicar()};$('bLin').onclick=()=>{st.lin=!
    const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));gCmn.add(new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:L.t==='g'?0xc9c9c6:0x5b4330,side:THREE.DoubleSide})))}
   S.add(gCmn)};
  $('bCmn').onclick=()=>{if(!D)return;if(!gCmn)armaCmn();const on=$('bCmn').getAttribute('aria-pressed')!=='true';$('bCmn').setAttribute('aria-pressed',on);gCmn.visible=on;$('cmnNota').hidden=!on;
-  if(on)norteV()};
+  if(on)norteV(true)};
  // vista en planta, norte arriba: encuadra el lote y, si están prendidos, los caminos
- const norteV=()=>{if(!D)return;if(st.v!=='3d')document.querySelector('[data-v="3d"]').click();let P=D.vert.slice();if(gCmn&&gCmn.visible)P=P.concat(CMN.flat());let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of P){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
-  const cx=(x0+x1)/2,cy=(y0+y1)/2,a=C.aspect||1.4,sp=Math.max(y1-y0,(x1-x0)/a)*1.45,d=sp/(2*Math.tan(C.fov*Math.PI/360)),z=70;O.target.set(cx,cy,z);C.position.set(cx,cy-d*.002,z+d);C.far=Math.max(C.far,d*4);C.updateProjectionMatrix();O.update()};
- $('bNV').onclick=norteV;document.querySelectorAll('#gCapa button').forEach(b=>b.onclick=()=>{st.capa=b.dataset.c;if(st.v!=='3d'&&st.v!=='cam')st.v='3d';aplicar()});$('bMur').onclick=()=>{st.mur=!st.mur;st.capa='todo';aplicar()};$('bIni').onclick=()=>{st.v='3d';ini();aplicar()};
+ const norteV=(todo)=>{if(!D)return;if(st.v!=='3d')document.querySelector('[data-v="3d"]').click();let P=D.vert.slice();if(todo===true&&gCmn&&gCmn.visible)P=P.concat(CMN.flat());let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of P){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,a=C.aspect||1.4,sp=Math.max(y1-y0,(x1-x0)/a)*(todo===true?1.45:1.3),d=sp/(2*Math.tan(C.fov*Math.PI/360)),z=70;O.target.set(cx,cy,z);C.position.set(cx,cy-d*.002,z+d);C.far=Math.max(C.far,d*4);C.updateProjectionMatrix();O.update()};
+ $('bNV').onclick=()=>norteV();document.querySelectorAll('#gCapa button').forEach(b=>b.onclick=()=>{st.capa=b.dataset.c;if(st.v!=='3d'&&st.v!=='cam')st.v='3d';aplicar()});$('bMur').onclick=()=>{st.mur=!st.mur;st.capa='todo';aplicar()};$('bIni').onclick=()=>{st.v='3d';ini();aplicar()};
 const walk={on:false,x:0,y:0,h:0,yaw:Math.PI/2,pitch:-.08,k:{},t:0};
 // al cambiar de opción caminando, el ojo conserva su cota: el terreno no se mueve, solo cambian las plataformas
 function cambiaEsc(e){const ojo=walk.on?(zAt(walk.x,walk.y)??60)+1.6+walk.h:null;st.e=e;if(ojo!=null){const z=zAt(walk.x,walk.y)??60;walk.h=Math.max(0,ojo-z-1.6)}aplicar()}
