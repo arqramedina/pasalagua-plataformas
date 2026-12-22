@@ -33,7 +33,7 @@ h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-weight:620;margin:0 0 1
 #lado svg{flex:1;width:100%;min-height:0;border-radius:12px;background:#07090d}
 #lado .sn{border:2px solid #ffd400}#lado .se{border:2px solid #ff8a1f}
 
-#norte{position:absolute;right:14px;top:12px;width:64px;height:64px;pointer-events:none;filter:drop-shadow(0 2px 4px #000a)}#rot{position:absolute;left:14px;top:12px;padding:8px 12px;border-radius:12px;background:#07090dd9;border:1px solid #ffffff30;font-size:14px;color:#e6ebf2;max-width:calc(100% - 28px)}
+#norte{position:absolute;right:14px;top:12px;width:64px;height:64px;pointer-events:none;filter:drop-shadow(0 2px 4px #000a)}#cmnNota{position:absolute;left:14px;bottom:12px;padding:6px 10px;border-radius:10px;background:#07090dd9;border:1px solid #ff7a1a80;font-size:12px;color:#ffd0a8;max-width:60%}#rot{position:absolute;left:14px;top:12px;padding:8px 12px;border-radius:12px;background:#07090dd9;border:1px solid #ffffff30;font-size:14px;color:#e6ebf2;max-width:calc(100% - 28px)}
 #rot b{color:var(--lima)}
 #ley{position:absolute;right:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60%}
 #ley span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#07090dd9;border:1px solid #ffffff22;font-size:13px}
@@ -125,6 +125,7 @@ footer{padding-top:30px;color:var(--dim);font-size:13px}
   <div id="carga">Cargando terreno…</div>
   <div id="corte"><svg id="svg" role="img" aria-label="Corte del terreno"></svg></div>
   <div id="rot"></div>
+  <div id="cmnNota" hidden>Caminos existentes: trazados sobre la imagen de Google Earth (± 3 m). Fuera del levantamiento no hay topografía, por eso van en planta sobre un plano de referencia.</div>
   <svg id="norte" viewBox="-32 -32 64 64" role="img" aria-label="Norte"><circle r="30" fill="#07090dd9" stroke="#ffffff40"/><g id="nAg"><path d="M0 -13 L6 3 L0 0 L-6 3Z" fill="#ff5a5a"/><path d="M0 13 L6 3 L0 0 L-6 3Z" fill="#e6ebf2" opacity=".5"/></g><text id="nN" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#fff">N</text></svg>
   <div id="corBar" hidden><button id="bLado2"></button><button id="bCerrar">✕ Cerrar corte</button></div>
   <div id="pad" aria-label="Controles para caminar"><button id="bAlto" aria-label="Alto: detener todo" title="Alto (Esc)">■</button><button data-k="f" aria-label="Adelante">▲</button><span></span><button data-k="u" aria-label="Subir">⤒</button><button data-k="l" aria-label="Girar a la izquierda">◀</button><button data-k="b" aria-label="Atrás">▼</button><button data-k="r" aria-label="Girar a la derecha">▶</button><button data-k="d" aria-label="Bajar">⤓</button></div>
@@ -211,7 +212,7 @@ footer{padding-top:30px;color:var(--dim);font-size:13px}
  <div class="g" id="gEsc"><span>Escenario</span><button data-e="proyecto">Proyecto</button><button data-e="b">Propuesta 1</button><button data-e="a">Propuesta 2</button></div>
  <div class="g" id="gVis"><span>Vista</span><button data-v="3d">3D</button><button data-v="ns">Corte N-S</button><button data-v="eo">Corte O-E</button><button data-v="cam">Caminar</button></div>
  <div class="g" id="gCapa"><span>Mostrar</span><button data-c="todo">Todo</button><button data-c="terreno">Terreno y plataformas</button><button data-c="plat">Plataformas y construcciones</button></div>
- <div class="g"><button id="bLin" aria-pressed="true">Linderos</button><button id="bNat" aria-pressed="false">Terreno natural</button><button id="bArb" aria-pressed="true">Árboles</button><button id="bMur" aria-pressed="true">Construcciones</button><button id="bIni">Vista inicial</button><button id="bRen" aria-expanded="false">📷 Renders</button><button id="bCam" class="rojo" aria-expanded="false">Cambios</button></div>
+ <div class="g"><button id="bLin" aria-pressed="true">Linderos</button><button id="bNat" aria-pressed="false">Terreno natural</button><button id="bArb" aria-pressed="true">Árboles</button><button id="bCmn" aria-pressed="false" title="Caminos existentes trazados sobre Google Earth">Caminos</button><button id="bMur" aria-pressed="true">Construcciones</button><button id="bIni">Vista inicial</button><button id="bNV" title="Vista desde arriba con el norte hacia arriba">Norte vertical</button><button id="bRen" aria-expanded="false">📷 Renders</button><button id="bCam" class="rojo" aria-expanded="false">Cambios</button></div>
 </div></nav>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -469,7 +470,23 @@ $('bLado2').onclick=()=>{st.clad=!st.clad;aplicar()};$('bCerrar').onclick=()=>{s
   if(!k){const h=rc.intersectObjects(S.children,true).find(i=>i.object.isMesh&&i.object.visible);
    if(h){const tol=Math.max(2,h.distance*.025);let best=tol;for(const q of ['ns','eo']){const [ax,v]=lineaCorte(q),d=Math.abs((ax==='x'?h.point.x:h.point.y)-v);if(d<best){best=d;k=q}}}}
   if(k){st.cax=k;st.cor=true;aplicar()}});}
-$('bNat').onclick=()=>{st.nat=!st.nat;aplicar()};$('bLin').onclick=()=>{st.lin=!st.lin;aplicar()};$('bArb').onclick=()=>{st.arb=st.arb===false;aplicar()};document.querySelectorAll('#gCapa button').forEach(b=>b.onclick=()=>{st.capa=b.dataset.c;if(st.v!=='3d'&&st.v!=='cam')st.v='3d';aplicar()});$('bMur').onclick=()=>{st.mur=!st.mur;st.capa='todo';aplicar()};$('bIni').onclick=()=>{st.v='3d';ini();aplicar()};
+$('bNat').onclick=()=>{st.nat=!st.nat;aplicar()};$('bLin').onclick=()=>{st.lin=!st.lin;aplicar()};$('bArb').onclick=()=>{st.arb=st.arb===false;aplicar()};
+ // 21-22 dic: caminos existentes (Google Earth, lindero del levantamiento original); en planta porque quedan fuera de la topografía
+ const CMN=[[[193.0,10.12],[186.28,11.03],[182.83,9.36]],[[274.68,30.14],[282.51,29.92],[290.96,32.37],[292.69,34.04]],[[322.58,105.98],[324.41,110.62]],[[232.87,19.69],[239.89,17.59]],[[308.55,68.13],[310.99,72.08]],[[241.82,36.98],[243.15,25.1]],[[317.09,87.0],[316.58,78.89]],[[307.13,65.26],[306.42,54.58]],[[322.38,105.09],[320.44,100.84]],[[108.38,-67.38],[102.58,-64.99]],[[181.3,-8.25],[181.1,-2.41]],[[130.95,-29.16],[136.04,-47.28],[141.13,-57.0],[147.24,-79.08]],[[107.87,-87.27],[106.04,-81.82],[101.46,-75.77],[99.53,-66.56]],[[319.02,94.61],[318.51,89.87]],[[206.43,8.3],[200.63,9.01]],[[240.29,53.01],[242.03,37.87]],[[145.09,-25.35],[131.26,-28.67]],[[217.1,30.62],[207.24,28.68]],[[299.81,41.64],[302.65,45.69]],[[208.36,10.86],[206.63,27.69]],[[179.37,-27.63],[178.87,-32.38]],[[180.49,-13.49],[179.37,-20.91],[180.09,-25.36]],[[181.3,5.21],[181.3,-1.52]],[[241.51,51.62],[250.98,43.38],[262.57,36.91]],[[193.0,10.12],[200.63,9.01]],[[182.83,9.36],[181.3,5.21]],[[322.58,105.98],[322.38,105.09]],[[324.41,110.62],[322.38,105.09]],[[239.89,17.59],[243.15,25.1]],[[308.55,68.13],[307.13,65.26]],[[310.99,72.08],[307.13,65.26]],[[241.82,36.98],[242.03,37.87]],[[317.09,87.0],[318.51,89.87]],[[316.58,78.89],[310.99,72.08]],[[306.42,54.58],[302.65,45.69]],[[320.44,100.84],[322.58,105.98]],[[108.38,-67.38],[99.53,-66.56]],[[102.58,-64.99],[99.53,-66.56]],[[181.3,-8.25],[180.49,-13.49]],[[181.1,-2.41],[181.3,-1.52]],[[130.95,-29.16],[131.26,-28.67]],[[319.02,94.61],[320.44,100.84]],[[206.43,8.3],[208.36,10.86]],[[240.29,53.01],[241.51,51.62]],[[207.24,28.68],[206.63,27.69]],[[179.37,-27.63],[180.09,-25.36]],[[178.87,-32.38],[180.09,-25.36]]];let gCmn=null;
+ const armaCmn=()=>{let zc=1e9;for(const v of D.natural)if(v!=null&&v<zc)zc=v;zc-=1;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  const pts=CMN.flat().concat(D.vert);for(const [x,y] of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  gCmn=new THREE.Group();const pg=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0+80,y1-y0+80),new THREE.MeshBasicMaterial({color:0x2b3326,transparent:true,opacity:.55,depthWrite:false}));pg.position.set((x0+x1)/2,(y0+y1)/2,zc);gCmn.add(pg);
+  const mat=new THREE.MeshBasicMaterial({color:0xff7a1a,side:THREE.DoubleSide});
+  for(const L of CMN){const v=[];for(let i=0;i<L.length-1;i++){const [ax,ay]=L[i],[bx,by]=L[i+1],dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1,nx=-dy/l*2,ny=dx/l*2,z=zc+.08;
+    v.push(ax+nx,ay+ny,z,ax-nx,ay-ny,z,bx+nx,by+ny,z, bx+nx,by+ny,z,ax-nx,ay-ny,z,bx-nx,by-ny,z)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));gCmn.add(new THREE.Mesh(g,mat))}
+  gCmn.userData.c=[(x0+x1)/2,(y0+y1)/2,zc];S.add(gCmn)};
+ $('bCmn').onclick=()=>{if(!D)return;if(!gCmn)armaCmn();const on=$('bCmn').getAttribute('aria-pressed')!=='true';$('bCmn').setAttribute('aria-pressed',on);gCmn.visible=on;$('cmnNota').hidden=!on;
+  if(on)norteV()};
+ // vista en planta, norte arriba: encuadra el lote y, si están prendidos, los caminos
+ const norteV=()=>{if(!D)return;if(st.v!=='3d')document.querySelector('[data-v="3d"]').click();let P=D.vert.slice();if(gCmn&&gCmn.visible)P=P.concat(CMN.flat());let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of P){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,a=C.aspect||1.4,sp=Math.max(y1-y0,(x1-x0)/a)*1.45,d=sp/(2*Math.tan(C.fov*Math.PI/360)),z=70;O.target.set(cx,cy,z);C.position.set(cx,cy-d*.002,z+d);O.update()};
+ $('bNV').onclick=norteV;document.querySelectorAll('#gCapa button').forEach(b=>b.onclick=()=>{st.capa=b.dataset.c;if(st.v!=='3d'&&st.v!=='cam')st.v='3d';aplicar()});$('bMur').onclick=()=>{st.mur=!st.mur;st.capa='todo';aplicar()};$('bIni').onclick=()=>{st.v='3d';ini();aplicar()};
 const walk={on:false,x:0,y:0,h:0,yaw:Math.PI/2,pitch:-.08,k:{},t:0};
 // al cambiar de opción caminando, el ojo conserva su cota: el terreno no se mueve, solo cambian las plataformas
 function cambiaEsc(e){const ojo=walk.on?(zAt(walk.x,walk.y)??60)+1.6+walk.h:null;st.e=e;if(ojo!=null){const z=zAt(walk.x,walk.y)??60;walk.h=Math.max(0,ojo-z-1.6)}aplicar()}
